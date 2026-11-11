@@ -1374,9 +1374,13 @@
   function readLgCache(){ const k=lgCacheKey(); if(!k) return false; try{ const c=JSON.parse(localStorage.getItem(k)||"null"); if(!c||!Array.isArray(c.sessions)) return false; cfg=c.cfg||cfg; sessions=c.sessions; expenses=c.expenses||[]; sessTok=c.sessTok||{}; dailyTok=c.dailyTok||[]; offDaily=c.offDaily||[]; offDay=c.offDay||{}; giftRows=c.giftRows||[]; cats=c.cats||cats; dataAsOf=c.dataAsOf||null; return true; }catch(e){ return false; } }
   function clearLgCache(){ try{ Object.keys(localStorage).forEach(k=>{ if(k.indexOf("lgCache_")===0) localStorage.removeItem(k); }); }catch(e){} }
   let tokImporting=false, rtSet=false, rtTimer=null, rtReSub=null, rtChan=null;
+  // Our own saves update the screen right away and refresh in the background once;
+  // the realtime listener ignores the echo of those saves.
+  let selfWriteAt=0, bgRefreshing=null;
+  function bgRefresh(){ selfWriteAt=Date.now(); if(bgRefreshing) return bgRefreshing; bgRefreshing=Promise.all([fetchSessions(),fetchAgg()]).then(()=>{ renderAll(); writeLgCache(); }).catch(()=>{}).finally(()=>{ bgRefreshing=null; selfWriteAt=Date.now(); }); return bgRefreshing; }
   function setupRealtime(){
     if(rtSet||!me||!me.id) return; rtSet=true;
-    const reload=()=>{ clearTimeout(rtTimer); rtTimer=setTimeout(async()=>{ if(editingRow||editingTxn||editingRev||tokImporting){ rtTimer=setTimeout(reload,900); return; } try{ await Promise.all([fetchCfg(),fetchSessions(),fetchExpenses(),fetchAgg(),fetchCats()]); renderAll(); writeLgCache(); }catch(e){} }, 450); };
+    const reload=()=>{ clearTimeout(rtTimer); rtTimer=setTimeout(async()=>{ if(Date.now()-selfWriteAt<5000) return; if(editingRow||editingTxn||editingRev||tokImporting){ rtTimer=setTimeout(reload,900); return; } try{ await Promise.all([fetchCfg(),fetchSessions(),fetchExpenses(),fetchAgg(),fetchCats()]); renderAll(); writeLgCache(); }catch(e){} }, 450); };
     const tables=["work_sessions","cb_tokens","expenses","ledger_config","ledger_categories"];
     const sub=()=>{
       try{ if(rtChan) sb.removeChannel(rtChan); }catch(e){}
@@ -2167,11 +2171,13 @@
     const rec={ session_date:dateIso, start_ts:start, end_ts:end, platform:"Chaturbate", notes:null };
     const wasEdit=!!editingSession;
     $("lg_s_add").disabled=true; m.className="msg info"; m.textContent="Saving…";
-    const { error }= wasEdit ? await sb.from("work_sessions").update(rec).eq("id",editingSession) : await sb.from("work_sessions").insert(rec);
+    selfWriteAt=Date.now(); const editId=editingSession;
+    const { data:saved, error }= wasEdit ? await sb.from("work_sessions").update(rec).eq("id",editId).select() : await sb.from("work_sessions").insert(rec).select();
     $("lg_s_add").disabled=false;
     if(error){ m.className="msg err"; m.textContent=error.message; return; }
     resetSessionForm(); m.className="msg ok"; m.textContent= wasEdit? "Session updated." : "Session added.";
-    await Promise.all([fetchSessions(),fetchAgg()]); curMonth=monthOf(dateIso); renderAll();
+    const row=saved&&saved[0]; if(row){ const i=sessions.findIndex(x=>x.id===row.id); if(i>=0) sessions[i]=row; else sessions.unshift(row); sessions.sort((a,b)=>String(b.start_ts||"").localeCompare(String(a.start_ts||""))); }
+    curMonth=monthOf(dateIso); renderAll(); bgRefresh();
   }
   async function saveRow(id){
     const s=sessions.find(x=>x.id===id); if(!s) return;
@@ -2244,11 +2250,12 @@
     }
     if(!recs.length) return;
     autoBusy=true; renderSessions();
-    const { error }=await sb.from("work_sessions").insert(recs);
+    selfWriteAt=Date.now();
+    const { data:saved, error }=await sb.from("work_sessions").insert(recs).select();
     autoBusy=false;
     if(error){ alert(error.message); renderSessions(); return; }
     delete autoProp[d]; delete offEvents[d]; offDetail=null; autoOpen=null;
-    await Promise.all([fetchSessions(),fetchAgg()]); renderAll();
+    (saved||[]).forEach(r=>sessions.unshift(r)); sessions.sort((a,b)=>String(b.start_ts||"").localeCompare(String(a.start_ts||""))); renderAll(); bgRefresh();
   }
 
   async function addExpense(){
