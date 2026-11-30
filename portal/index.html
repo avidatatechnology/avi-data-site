@@ -1000,6 +1000,7 @@
         <button class="lg-subtab" data-rev="Venmo">Venmo</button>
         <button class="lg-subtab" data-rev="CashApp">CashApp</button>
         <button class="lg-subtab" data-rev="Zelle">Zelle</button>
+        <button class="lg-subtab" data-rev="Fansly">Fansly</button>
         <button class="lg-subtab" data-rev="Apple Pay">Apple Pay</button>
         <button class="lg-subtab" data-rev="Gifts">Gifts</button>
       </div>
@@ -1013,7 +1014,7 @@
         <div class='pf-cd pf-start' data-pf='start'><button type='button' class='pf-cd-btn'><span class='pf-cd-val'></span><svg class='pf-cd-car' width='10' height='6' viewBox='0 0 10 6' fill='none'><path d='M1 1l4 4 4-4' stroke='currentColor' stroke-width='1.5'/></svg></button><div class='pf-cd-menu'></div></div>
         <span class="pf-arrow">&rarr;</span>
         <div class='pf-cd pf-end' data-pf='end'><button type='button' class='pf-cd-btn'><span class='pf-cd-val'></span><svg class='pf-cd-car' width='10' height='6' viewBox='0 0 10 6' fill='none'><path d='M1 1l4 4 4-4' stroke='currentColor' stroke-width='1.5'/></svg></button><div class='pf-cd-menu'></div></div>
-        <span class="pf-src"><select id="lg_ov_type" class="lg-ovsel"><option value="all">All sources</option><option value="Chaturbate">Chaturbate</option><option value="StripChat">StripChat</option><option value="Venmo">Venmo</option><option value="CashApp">CashApp</option><option value="Zelle">Zelle</option><option value="Apple Pay">Apple Pay</option><option value="Gifts">Gifts</option></select></span>
+        <span class="pf-src"><select id="lg_ov_type" class="lg-ovsel"><option value="all">All sources</option><option value="Chaturbate">Chaturbate</option><option value="StripChat">StripChat</option><option value="Venmo">Venmo</option><option value="CashApp">CashApp</option><option value="Zelle">Zelle</option><option value="Fansly">Fansly</option><option value="Apple Pay">Apple Pay</option><option value="Gifts">Gifts</option></select></span>
       </div>
       <div class="summary" id="lg_ov_kpis"></div>
       <div class="lg-two lg-ovgrid">
@@ -1898,7 +1899,7 @@
     clearTimeout(balSaveTimer); const id=live.id, st=live.bal_start, nw=live.bal_now; balSaveTimer=setTimeout(()=>saveBal(id,st,nw), 600);
   }
   function flushBal(){ const live=sessions.find(s=>s.id===liveCardId); if(!live) return; clearTimeout(balSaveTimer); saveBal(live.id, live.bal_start, live.bal_now); }
-  var OVCOLORS={ "Chaturbate":"#6E8BFF", "StripChat":"#FF9F5A", "Venmo":"#34D8A0", "CashApp":"#5BD6C0", "Zelle":"#8F6BFF", "Apple Pay":"#C9A2FF", "Gifts":"#F2607D", "Other":"#8793AE" };
+  var OVCOLORS={ "Chaturbate":"#6E8BFF", "StripChat":"#FF9F5A", "Venmo":"#34D8A0", "CashApp":"#5BD6C0", "Zelle":"#8F6BFF", "Fansly":"#4FC3F7", "Apple Pay":"#C9A2FF", "Gifts":"#F2607D", "Other":"#8793AE" };
   function ovColor(s){ return OVCOLORS[s]||"#6E8BFF"; }
   function shade(hex,pct){ hex=(hex||"#6E8BFF").replace("#",""); let r=parseInt(hex.substr(0,2),16),g=parseInt(hex.substr(2,2),16),b=parseInt(hex.substr(4,2),16); const f=pct/100; r=Math.round(pct>0?r+(255-r)*f:r*(1+f)); g=Math.round(pct>0?g+(255-g)*f:g*(1+f)); b=Math.round(pct>0?b+(255-b)*f:b*(1+f)); const hh=v=>("0"+Math.max(0,Math.min(255,v)).toString(16)).slice(-2); return "#"+hh(r)+hh(g)+hh(b); }
   function gPaint(label,suf){ return OVCOLORS[label]?"url(#"+gradId(label)+(suf||"")+")":ovColor(label); }
@@ -2346,7 +2347,7 @@
     $("lg_ov_type").addEventListener("change",()=>{ ovType=$("lg_ov_type").value; renderRevOv(); });
     $("lg_ov_gran").addEventListener("change",()=>{ ovGran=$("lg_ov_gran").value; try{ localStorage.setItem("lgOvGran",ovGran); }catch(_){} renderRevOv(); });
     (function(){ const box=$("lg_ov_donut"); if(!box) return;
-      const tabs={Chaturbate:"chaturbate",StripChat:"StripChat",Venmo:"Venmo",CashApp:"CashApp",Zelle:"Zelle","Apple Pay":"Apple Pay",Gifts:"Gifts"};
+      const tabs={Chaturbate:"chaturbate",StripChat:"StripChat",Venmo:"Venmo",CashApp:"CashApp",Zelle:"Zelle",Fansly:"Fansly","Apple Pay":"Apple Pay",Gifts:"Gifts"};
       box.addEventListener("mousemove",e=>{ const svg=box.querySelector(".lg-donut"); if(!svg) return; if(e.target!==svg && !svg.contains(e.target)) return; ovHighlight(ovSegAt(e.clientX,e.clientY,svg)); });
       box.addEventListener("mouseover",e=>{ const leg=e.target.closest(".lg-leg"); if(leg) ovHighlight(leg.getAttribute("data-src")); });
       box.addEventListener("mouseleave",()=>ovHighlight(null));
