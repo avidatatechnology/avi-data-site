@@ -1613,7 +1613,7 @@
       $("lg_d_avg").innerHTML=kpi("Days worked",String(M.workDays),"of "+span+" days \u00b7 "+pctD+"%","grad")
         +kpi("Avg hours / day",M.workDays?(hrs/M.workDays).toFixed(1)+"h":"\u2014","on days worked")
         +kpi("Total hours",Math.round(hrs).toLocaleString()+"h",multi?pfRangeLabel():"")
-        +kpi("Cam hourly rate",hrs>0?lgUSD((M.tokRev+scAlloc(ds,de))/hrs):"\u2014","Chaturbate + StripChat","mint"); }
+        +(function(){ const g=hrs>0?(M.tokRev+scAlloc(ds,de))/hrs:0; return kpi("Cam hourly rate",hrs>0?lgUSD(g*(1-cfg.tax_rate))+"/hr":"\u2014",hrs>0?"after tax \u00b7 "+lgUSD(g)+"/hr before":"Chaturbate + StripChat","mint"); })(); }
     if($("lg_pnl_month")) $("lg_pnl_month").textContent=multi?pfRangeLabel():monthLabel(yms[0]);
 
     // One P&L column per month, plus a Total column when the range spans several.
