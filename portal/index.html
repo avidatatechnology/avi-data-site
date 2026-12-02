@@ -1186,7 +1186,8 @@
     ["Live on the web, on your own domain","Automatic refresh from your data","Hands-on onboarding for your team"],
     ["We know how it's built — no ramp-up","Dependencies, security & fixes kept current","New views, metrics & logins as you grow"]
   ];
-  const today=new Date().toISOString().slice(0,10);
+  const localYmd=()=>{ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+  let today=localYmd();
   let elements=null, activeInvoice=null, me=null;
 
   (function(){ if(reduce)return; const fx=$("bgfx"); for(let i=0;i<16;i++){const d=document.createElement("span");d.className="pdot";const sz=2+Math.random()*3;d.style.width=d.style.height=sz+"px";d.style.top=(Math.random()*100)+"%";d.style.left=(Math.random()*100)+"%";d.style.setProperty("--dx",(Math.random()*120-60).toFixed(0)+"px");d.style.setProperty("--dy",(Math.random()*120-60).toFixed(0)+"px");d.style.animationDuration=(14+Math.random()*22).toFixed(0)+"s";d.style.animationDelay=(-Math.random()*20).toFixed(0)+"s";d.style.opacity=(0.25+Math.random()*0.35).toFixed(2);fx.appendChild(d);} })();
@@ -2058,7 +2059,7 @@
   function pfOrder(changed){ const ps=pfPeriods(pf.gran); const si=ps.findIndex(p=>p.key===pf.startKey), ei=ps.findIndex(p=>p.key===pf.endKey); if(si<0||ei<0||si<=ei) return; if(changed==="start") pf.endKey=pf.startKey; else pf.startKey=pf.endKey; }
   function pfRangeLabel(){ const ps=pfPeriods(pf.gran); const s=ps.find(p=>p.key===pf.startKey), e=ps.find(p=>p.key===pf.endKey); if(!s||!e) return "All"; return s.key===e.key? s.label : (s.label+" \u2013 "+e.label); }
   var PFGRAN=[["daily","Daily"],["weekly","Weekly"],["monthly","Monthly"],["quarterly","Quarterly"],["annual","Annual"]];
-  function renderPf(){ const ps=pfPeriods(pf.gran); if(!pf.startKey||!ps.some(p=>p.key===pf.startKey)) pf.startKey=ps.length?ps[0].key:null; if(!pf.endKey||!ps.some(p=>p.key===pf.endKey)) pf.endKey=ps.length?ps[ps.length-1].key:null;
+  function renderPf(){ const ps=pfPeriods(pf.gran); if(!pf.startKey||!ps.some(p=>p.key===pf.startKey)) pf.startKey=ps.length?ps[0].key:null; if(pf.followLatest||!pf.endKey||!ps.some(p=>p.key===pf.endKey)) pf.endKey=ps.length?ps[ps.length-1].key:null;
     const granLbl=(PFGRAN.find(g=>g[0]===pf.gran)||[,"Monthly"])[1]; const perItems=ps.map(p=>[p.key,p.label]); const startLbl=(ps.find(p=>p.key===pf.startKey)||{}).label||""; const endLbl=(ps.find(p=>p.key===pf.endKey)||{}).label||"";
     const optHtml=(items,cur,disabledFn)=>items.map((it,i)=>{ const off=disabledFn?disabledFn(i):false; return "<button type='button' class='pf-cd-opt"+(it[0]===cur?" sel":"")+(off?" off":"")+"'"+(off?" disabled":"")+" data-val='"+esc(it[0])+"'>"+esc(it[1])+"</button>"; }).join("");
     const si=ps.findIndex(p=>p.key===pf.startKey), ei=ps.findIndex(p=>p.key===pf.endKey);
@@ -2160,7 +2161,10 @@
   }
   let sessTokDetail={}, sheetId=null, sheetMode="pulse", sheetRes="auto";
   let txnKind="expense", txnSort={col:"date",dir:"desc"}, sessSort=null, editingTxn=null, cats={expense:[],income:[]}, sessView="sessions", statMode="avg", tipBucket="all", tipRows=[], tipBusy=false, tipErr=null, tipKey=null, tipSeq=0, tipMore=0, tipSum=null;
-  let revSrc="overview", revSort={col:"date",dir:"desc"}, editingRev=null, ovType="all", ovRange={preset:"all",start:null,end:null}, revRange={preset:"all",start:null,end:null}, ovSegs=[], ovChart=null, pf={gran:"monthly",startKey:null,endKey:null};
+  let revSrc="overview", revSort={col:"date",dir:"desc"}, editingRev=null, ovType="all", ovRange={preset:"all",start:null,end:null}, revRange={preset:"all",start:null,end:null}, ovSegs=[], ovChart=null, pf={gran:"monthly",startKey:null,endKey:null,followLatest:true};
+  // When the day/month rolls over with the page open, move "today" forward and refresh — no hard reload needed.
+  function lgDayCheck(){ const t=localYmd(); if(t===today) return; today=t; try{ renderPf(); renderAll(); }catch(e){} try{ bgRefresh(); }catch(e){} }
+  setInterval(lgDayCheck,60000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) lgDayCheck(); }); window.addEventListener("focus",lgDayCheck);
   function resetSessionForm(){ editingSession=null; $("lg_s_start").value="";$("lg_s_end").value=""; $("lg_s_add").textContent="Add session"; $("lg_s_cancel").style.display="none"; }
   function editSession(id){ const s=sessions.find(x=>x.id===id); if(!s) return; editingSession=id; $("lg_s_date").value=isoToDisp(s.session_date); $("lg_s_start").value=to12((s.start_ts||"").slice(11,16)); $("lg_s_end").value=s.end_ts?to12(s.end_ts.slice(11,16)):""; $("lg_s_add").textContent="Update session"; $("lg_s_cancel").style.display=""; const m=$("lg_s_msg"); m.className="msg info"; m.textContent="Editing this session — change the times and Update."; window.scrollTo({top:$("lgSess").offsetTop-20,behavior:"smooth"}); }
   async function addSession(){
@@ -2357,7 +2361,7 @@
     $("lg_ov_line").addEventListener("mouseleave",ovChartLeave);
     $("specialView").addEventListener("click",e=>{
       const opt=e.target.closest(".pf-cd-opt");
-      if(opt){ const cd=opt.closest(".pf-cd"), w=cd.getAttribute("data-pf"), v=opt.getAttribute("data-val"); if(w==="gran"){ pf.gran=v; pf.startKey=null; pf.endKey=null; } else if(w==="start"){ pf.startKey=v; pfOrder("start"); } else if(w==="end"){ pf.endKey=v; pfOrder("end"); } document.querySelectorAll(".pf-cd.open").forEach(x=>x.classList.remove("open")); renderPf(); renderRevAll(); renderExpenses(); renderDash(); return; }
+      if(opt){ const cd=opt.closest(".pf-cd"), w=cd.getAttribute("data-pf"), v=opt.getAttribute("data-val"); if(w==="gran"){ pf.gran=v; pf.startKey=null; pf.endKey=null; pf.followLatest=true; } else if(w==="start"){ pf.startKey=v; pfOrder("start"); } else if(w==="end"){ pf.endKey=v; const _ps=pfPeriods(pf.gran); pf.followLatest=(_ps.length&&_ps[_ps.length-1].key===v); pfOrder("end"); } document.querySelectorAll(".pf-cd.open").forEach(x=>x.classList.remove("open")); renderPf(); renderRevAll(); renderExpenses(); renderDash(); return; }
       const btn=e.target.closest(".pf-cd-btn");
       if(btn){ const cd=btn.closest(".pf-cd"), was=cd.classList.contains("open"); document.querySelectorAll(".pf-cd.open").forEach(x=>x.classList.remove("open")); if(!was) cd.classList.add("open"); return; }
       document.querySelectorAll(".pf-cd.open").forEach(x=>x.classList.remove("open"));
