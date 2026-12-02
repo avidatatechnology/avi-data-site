@@ -1591,8 +1591,7 @@
     { const hrs=M.mins/60, endD=de<today?de:today, span=Math.max(1,Math.round((new Date(endD+"T00:00:00")-new Date(ds+"T00:00:00"))/86400000)+1), pctD=Math.round(M.workDays/span*100);
       $("lg_d_avg").innerHTML=kpi("Days worked",String(M.workDays),"of "+span+" days \u00b7 "+pctD+"%","grad")
         +kpi("Avg hours / day",M.workDays?(hrs/M.workDays).toFixed(1)+"h":"\u2014","on days worked")
-        +kpi("Total hours",Math.round(hrs).toLocaleString()+"h",multi?pfRangeLabel():"")
-        +kpi("Chaturbate / hour",hrs>0?lgUSD(M.tokRev/hrs):"\u2014","token revenue","mint"); }
+        +kpi("Total hours",Math.round(hrs).toLocaleString()+"h",multi?pfRangeLabel():""); }
     if($("lg_pnl_month")) $("lg_pnl_month").textContent=multi?pfRangeLabel():monthLabel(yms[0]);
 
     // One P&L column per month, plus a Total column when the range spans several.
