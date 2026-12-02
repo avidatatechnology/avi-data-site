@@ -464,7 +464,7 @@
   .lg-month{font-family:var(--fd);font-weight:700;font-size:18px;letter-spacing:-.02em;min-width:170px;text-align:center}
   .lg-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 14px}
   .lg-perf{margin:0 0 14px}
-  .lg-work{margin:0 0 14px}
+  .lg-work,.lg-taxsplit{margin:0 0 18px !important;position:relative}
   .lg-work .lg-work-kpis{margin:0}
   .lg-perf-bars{display:flex;flex-direction:column;gap:18px}
   .lg-perf-bars .lg-goal{margin:0;min-width:0}
@@ -1002,8 +1002,8 @@
         <div class='pf-cd pf-end' data-pf='end'><button type='button' class='pf-cd-btn'><span class='pf-cd-val'></span><svg class='pf-cd-car' width='10' height='6' viewBox='0 0 10 6' fill='none'><path d='M1 1l4 4 4-4' stroke='currentColor' stroke-width='1.5'/></svg></button><div class='pf-cd-menu'></div></div>
       </div>
       <div class="summary" id="lg_d_kpis"></div>
-      <div class="card lg-taxsplit"><div class="ch">Taxed vs not taxed</div><div id="lg_d_taxsplit"></div></div>
       <div class="card lg-work"><div class="ch">Work</div><div class="summary lg-work-kpis" id="lg_d_avg"></div></div>
+      <div class="card lg-taxsplit"><div class="ch">Taxed vs not taxed</div><div id="lg_d_taxsplit"></div></div>
       <div class="card lg-pnl"><div class="ch">Profit &amp; Loss &middot; <span id="lg_pnl_month" style="color:var(--muted);font-weight:400"></span></div><div id="lg_d_pnl"></div></div>
     </div>
 
@@ -1574,6 +1574,14 @@
   function monthsBetween(ds,de){ const out=[]; let y=+ds.slice(0,4), m=+ds.slice(5,7); const ey=+de.slice(0,4), em=+de.slice(5,7); for(let g=0; g<600; g++){ out.push(y+"-"+pad2n(m)); if(y===ey&&m===em) break; m++; if(m>12){ m=1; y++; } } return out; }
   function monthWindow(ym,ds,de){ const y=+ym.slice(0,4), m=+ym.slice(5,7); const first=ym+"-01"; const last=ym+"-"+pad2n(new Date(y,m,0).getDate()); return [first<ds?ds:first, last>de?de:last]; }
 
+  // StripChat entries are dated the last day of the week they cover (Mon–Sun). Spread each one over
+  // the stream minutes logged in those 7 days, then count only the share that falls inside [ds,de].
+  function scAlloc(ds,de){ const addD=(d,n)=>{ const x=new Date(d+"T00:00:00"); x.setDate(x.getDate()+n); return ymd(x); }; let tot=0;
+    expenses.filter(e=>(e.kind||"expense")==="income"&&e.source==="StripChat").forEach(e=>{ const amt=Number(e.amount)||0, we=e.txn_date, wsd=addD(we,-6);
+      const byDay={}; let all=0; sessions.forEach(x=>{ if(x.session_date>=wsd&&x.session_date<=we){ const mn=Math.max(0,(new Date(sessEnd(x))-new Date(x.start_ts))/60000); byDay[x.session_date]=(byDay[x.session_date]||0)+mn; all+=mn; } });
+      if(all<=0){ if(we>=ds&&we<=de) tot+=amt; return; }
+      for(const d in byDay){ if(d>=ds&&d<=de) tot+=amt*byDay[d]/all; } });
+    return tot; }
   function renderTaxSplit(M){ const el=$("lg_d_taxsplit"); if(!el) return; const amt={}; if(M.tokRev>0) amt["Chaturbate"]=M.tokRev; Object.keys(M.cashBySrc).forEach(k=>amt[k]=(amt[k]||0)+M.cashBySrc[k]); Object.keys(M.giftBySrc).forEach(k=>amt[k]=(amt[k]||0)+M.giftBySrc[k]);
     const keys=Object.keys(amt).sort((a,b)=>amt[b]-amt[a]); let tT=0,tN=0; const r=cfg.tax_rate, col=k=>(typeof OVCOLORS!=="undefined"&&OVCOLORS[k])||"#8793AE";
     let h='<div class="ts-rows">'; keys.forEach(k=>{ const off=!!NOTAX[k], v=amt[k]; if(off) tN+=v; else tT+=v; h+='<div class="ts-row'+(off?' off':'')+'"><span class="ts-dot" style="background:'+col(k)+'"></span><span class="ts-name">'+esc(k)+'</span><span class="ts-amt">'+lgUSD(v)+'</span><button type="button" class="ts-sw'+(off?'':' on')+'" data-tsk="'+esc(k)+'"><span></span></button><span class="ts-lbl">'+(off?'Not taxed':'Taxed')+'</span><span class="ts-tax">'+(off?'\u2014':lgUSD(v*r))+'</span></div>'; });
@@ -1591,7 +1599,8 @@
     { const hrs=M.mins/60, endD=de<today?de:today, span=Math.max(1,Math.round((new Date(endD+"T00:00:00")-new Date(ds+"T00:00:00"))/86400000)+1), pctD=Math.round(M.workDays/span*100);
       $("lg_d_avg").innerHTML=kpi("Days worked",String(M.workDays),"of "+span+" days \u00b7 "+pctD+"%","grad")
         +kpi("Avg hours / day",M.workDays?(hrs/M.workDays).toFixed(1)+"h":"\u2014","on days worked")
-        +kpi("Total hours",Math.round(hrs).toLocaleString()+"h",multi?pfRangeLabel():""); }
+        +kpi("Total hours",Math.round(hrs).toLocaleString()+"h",multi?pfRangeLabel():"")
+        +kpi("Cam hourly rate",hrs>0?lgUSD((M.tokRev+scAlloc(ds,de))/hrs):"\u2014","Chaturbate + StripChat","mint"); }
     if($("lg_pnl_month")) $("lg_pnl_month").textContent=multi?pfRangeLabel():monthLabel(yms[0]);
 
     // One P&L column per month, plus a Total column when the range spans several.
