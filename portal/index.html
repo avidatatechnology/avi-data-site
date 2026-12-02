@@ -464,6 +464,8 @@
   .lg-month{font-family:var(--fd);font-weight:700;font-size:18px;letter-spacing:-.02em;min-width:170px;text-align:center}
   .lg-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 14px}
   .lg-perf{margin:0 0 14px}
+  .lg-work{margin:0 0 14px}
+  .lg-work .lg-work-kpis{margin:0}
   .lg-perf-bars{display:flex;flex-direction:column;gap:18px}
   .lg-perf-bars .lg-goal{margin:0;min-width:0}
   .lg-perf-plain{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line-soft)}
@@ -1001,11 +1003,7 @@
       </div>
       <div class="summary" id="lg_d_kpis"></div>
       <div class="card lg-taxsplit"><div class="ch">Taxed vs not taxed</div><div id="lg_d_taxsplit"></div></div>
-      <div class="card lg-perf">
-        <div class="ch">Goals vs actual</div>
-        <div class="lg-perf-bars" id="lg_d_goals"></div>
-        <div class="lg-perf-plain" id="lg_d_avg"></div>
-      </div>
+      <div class="card lg-work"><div class="ch">Work</div><div class="summary lg-work-kpis" id="lg_d_avg"></div></div>
       <div class="card lg-pnl"><div class="ch">Profit &amp; Loss &middot; <span id="lg_pnl_month" style="color:var(--muted);font-weight:400"></span></div><div id="lg_d_pnl"></div></div>
     </div>
 
@@ -1590,17 +1588,11 @@
     const M=calcMetrics(ds,de);
     $("lg_d_kpis").innerHTML=kpi("Revenue",lgUSD(M.totalRev),multi?pfRangeLabel():"","grad")+kpi("Tokens",lgN(M.tokens),"Chaturbate")+kpi("Taxes after write-offs",lgUSD(M.taxW),lgUSD(M.taxes)+" before write-offs","warn")+kpi("Net",lgUSD(M.netInc),"after write-offs & taxes","mint")+kpi("Write-offs",lgUSD(M.expTot),"saves "+lgUSD(M.taxSaved)+" in tax");
     renderTaxSplit(M);
-    const revGoal=cfg.goal_revenue*yms.length;
-    const gRev=revGoal?M.totalRev/revGoal*100:0;
-    const avgDayRev=M.revDays?M.totalRev/M.revDays:0; const gDay=cfg.goal_revenue_daily?avgDayRev/cfg.goal_revenue_daily*100:0;
-    const avgNetDay=M.revDays?M.netAfterTax/M.revDays:0, avgTokDay=M.workDays?M.tokens/M.workDays:0;
-    const goalNetDay=cfg.goal_revenue_daily*(1-cfg.tax_rate), goalTokDay=cfg.token_rate>0?cfg.goal_revenue_daily/cfg.token_rate:0;
-    $("lg_d_goals").innerHTML=
-      goalRow("Revenue"+(multi?" ("+yms.length+" months)":" (month)"),lgUSD(M.totalRev),revGoal?lgUSD(revGoal):"\u2014",gRev,revGoal>0)
-     +goalRow("Revenue / day",lgUSD(avgDayRev),cfg.goal_revenue_daily?lgUSD(cfg.goal_revenue_daily):"\u2014",gDay,cfg.goal_revenue_daily>0)
-     +goalRow("Net / day",lgUSD(avgNetDay),goalNetDay?lgUSD(goalNetDay):"\u2014",goalNetDay?avgNetDay/goalNetDay*100:0,goalNetDay>0)
-     +goalRow("Tokens / day",lgN(Math.round(avgTokDay)),goalTokDay?lgN(Math.round(goalTokDay)):"\u2014",goalTokDay?avgTokDay/goalTokDay*100:0,goalTokDay>0);
-    $("lg_d_avg").innerHTML=avgTile("Hours / day",M.workDays?(M.mins/60/M.workDays).toFixed(1)+"h":"\u2014")+avgTile("Days worked",String(M.workDays));
+    { const hrs=M.mins/60, endD=de<today?de:today, span=Math.max(1,Math.round((new Date(endD+"T00:00:00")-new Date(ds+"T00:00:00"))/86400000)+1), pctD=Math.round(M.workDays/span*100);
+      $("lg_d_avg").innerHTML=kpi("Days worked",String(M.workDays),"of "+span+" days \u00b7 "+pctD+"%","grad")
+        +kpi("Avg hours / day",M.workDays?(hrs/M.workDays).toFixed(1)+"h":"\u2014","on days worked")
+        +kpi("Total hours",Math.round(hrs).toLocaleString()+"h",multi?pfRangeLabel():"")
+        +kpi("Chaturbate / hour",hrs>0?lgUSD(M.tokRev/hrs):"\u2014","token revenue","mint"); }
     if($("lg_pnl_month")) $("lg_pnl_month").textContent=multi?pfRangeLabel():monthLabel(yms[0]);
 
     // One P&L column per month, plus a Total column when the range spans several.
