@@ -847,16 +847,18 @@
   @media(min-width:1100px){
     .card.lg-pnl{overflow:visible}
     .lg-pnl .pnl-scroll{overflow:visible}
-    .lg-pnl .pnl-head{position:sticky;top:0;z-index:7;transition:background .2s}
-    .lg-pnl .pnl-tbl thead th{position:sticky;top:var(--pnlh,48px);z-index:6}
-    .lg-pnl .pnl-tbl thead th:first-child{z-index:8}
-    .lg-pnl.pnl-stuck .pnl-head{margin:-12px -20px 0;padding:12px 20px 14px;background:rgba(15,20,34,.97);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%)}
-    .lg-pnl.pnl-stuck .pnl-tbl thead tr{position:relative}
-    .lg-pnl.pnl-stuck .pnl-tbl thead th{background:rgba(15,20,34,.97);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);box-shadow:0 -1px 0 rgba(15,20,34,.97),0 1px 0 rgba(255,255,255,.07),0 14px 18px -14px rgba(0,0,0,.8)}
+    .lg-pnl .pnl-head{position:sticky;top:0;z-index:7;margin:-12px -20px 0;padding:12px 20px 14px;background-color:rgba(15,20,34,0);box-shadow:0 1px 0 rgba(255,255,255,0);transition:background-color .28s ease,box-shadow .28s ease}
+    .lg-pnl .pnl-tbl thead th{position:sticky;top:var(--pnlh,48px);z-index:6;background-color:rgba(15,20,34,0);box-shadow:0 1px 0 rgba(255,255,255,0),0 14px 18px -14px rgba(0,0,0,0);transition:background-color .28s ease,box-shadow .28s ease}
+    .lg-pnl .pnl-tbl thead th:first-child{z-index:8;box-shadow:-20px 0 0 rgba(15,20,34,0),0 1px 0 rgba(255,255,255,0),0 14px 18px -14px rgba(0,0,0,0)}
+    .lg-pnl .pnl-tbl thead th:last-child{box-shadow:20px 0 0 rgba(15,20,34,0),0 1px 0 rgba(255,255,255,0),0 14px 18px -14px rgba(0,0,0,0)}
+    .lg-pnl .pnl-tbl thead .pnl-tot{background:none;background-color:rgba(110,139,255,.06)}
+    .lg-pnl.pnl-stuck .pnl-head{background-color:rgba(15,20,34,.97)}
+    .lg-pnl.pnl-stuck .pnl-tbl thead th{background-color:rgba(15,20,34,.97);box-shadow:0 1px 0 rgba(255,255,255,.07),0 14px 18px -14px rgba(0,0,0,.8)}
     .lg-pnl.pnl-stuck .pnl-tbl thead th:first-child{box-shadow:-20px 0 0 rgba(15,20,34,.97),0 1px 0 rgba(255,255,255,.07),0 14px 18px -14px rgba(0,0,0,.8)}
     .lg-pnl.pnl-stuck .pnl-tbl thead th:last-child{box-shadow:20px 0 0 rgba(15,20,34,.97),0 1px 0 rgba(255,255,255,.07),0 14px 18px -14px rgba(0,0,0,.8)}
-    .lg-pnl.pnl-stuck .pnl-tbl thead .pnl-tot{background:linear-gradient(rgba(110,139,255,.08),rgba(110,139,255,.08)),rgba(15,20,34,.97)}
+    .lg-pnl.pnl-stuck .pnl-tbl thead .pnl-tot{background-color:rgb(22,30,52)}
   }
+
   .pnl-car-d{background:transparent!important;border-color:var(--line)!important;color:var(--muted)!important;cursor:pointer}
   #lg_d_pnl tr.pnl-item:hover .pnl-car-d{color:var(--text)!important;border-color:rgba(110,139,255,.45)!important}
   #lg_d_pnl tr.dopen .pnl-car-d{color:var(--brand-2)!important;border-color:rgba(110,139,255,.45)!important}
@@ -871,8 +873,8 @@
   #lg_d_pnl th.pnl-sortable[data-psort]:hover{color:var(--text)}
   #lg_d_pnl th.pnl-sortable.on{color:var(--brand-2)}
   .pnl-sarr{margin-right:5px;font-size:9px}
-  #lg_d_pnl tr[data-pdet] td[data-pcol],#lg_d_pnl tr[data-pgrp] td[data-pcol]{cursor:pointer}
-  #lg_d_pnl tr[data-pdet] td[data-pcol]:hover,#lg_d_pnl tr[data-pgrp] td[data-pcol]:hover{color:var(--brand-2);box-shadow:inset 0 -1px 0 rgba(110,139,255,.5)}
+  #lg_d_pnl tr.dopen td[data-pcol],#lg_d_pnl tr.pnl-grp.open td[data-pcol]{cursor:pointer}
+  #lg_d_pnl tr.dopen td[data-pcol]:hover,#lg_d_pnl tr.pnl-grp.open td[data-pcol]:hover{color:var(--brand-2);box-shadow:inset 0 -1px 0 rgba(110,139,255,.5)}
   #lg_d_pnl tr.pnl-det td.pnl-scol{color:var(--text)}
   #lg_d_pnl td.pnl-scol{background:rgba(110,139,255,.06)}
   #lg_d_pnl td[data-pcol]{transition:background .2s}
@@ -1854,15 +1856,15 @@
       return shown.map(n=>{ const arr=by[n]; const tip=arr.slice().sort((a,b)=>String(a.txn_date).localeCompare(String(b.txn_date))).map(e=>e.txn_date+"   "+lgUSD(e.amount)+(e.account?"   "+e.account:"")).join("\n");
         return '<tr class="pnl-det'+(child?' pnl-det2':'')+'" title="'+esc(tip)+'"><th scope="row"><span class="pnl-dname">'+esc(n)+'</span>'+(arr.length>1?'<span class="pnl-cnt">'+arr.length+'</span>':'')+'</th>'+cells(m=>zu(sum(arr,m)))+'</tr>'; }).join("").replace(/<tr class="pnl-det/g,'<tr data-dcol="'+esc(scol)+'" class="pnl-det')
         +(ns.length>CAP?'<tr class="pnl-det pnl-more'+(child?' pnl-det2':'')+'" data-pmore="'+esc(dk)+'"><th scope="row"><span class="pnl-dname">'+(showAll?'Show top '+CAP:'Show all '+ns.length+' ('+more+' more)')+'</span></th>'+cells(()=>'')+'</tr>':''); };
-    const item=(k,child)=>{ const dk="d|"+kind+"|"+k, dOpen=!!PNLC[dk]; return '<tr'+((dOpen||PNLC["s|"+dk])?' data-dcol="'+esc(PNLC["s|"+dk]||PSORT)+'"':'')+' class="pnl-item'+(child?' pnl-child':'')+(dOpen?' dopen':'')+'" draggable="true" data-pk="'+esc(kind+"|"+k)+'" data-pdet="'+esc(dk)+'"><th scope="row"><span class="pnl-lbl">'+grip+sw(k)+'<span class="pnl-car pnl-car-d">'+(dOpen?'\u2212':'+')+'</span><span class="pnl-name'+(INC&&NOTAX[k]?' nt':'')+'">'+esc(k)+'</span>'+(child?'<button type="button" class="pnl-ico pnl-ungrp" data-pungrp="'+esc(kind+"|"+k)+'" title="Remove from group">\u2197</button>':'')+'</span></th>'+cells(m=>zu(val(m,k)))+'</tr>'+(dOpen?det(k,child):''); };
+    const item=(k,child)=>{ const dk="d|"+kind+"|"+k, dOpen=!!PNLC[dk]; return '<tr'+(dOpen?' data-dcol="'+esc(PNLC["s|"+dk]||PSORT)+'"':'')+' class="pnl-item'+(child?' pnl-child':'')+(dOpen?' dopen':'')+'" draggable="true" data-pk="'+esc(kind+"|"+k)+'" data-pdet="'+esc(dk)+'"><th scope="row"><span class="pnl-lbl">'+grip+sw(k)+'<span class="pnl-car pnl-car-d">'+(dOpen?'\u2212':'+')+'</span><span class="pnl-name'+(INC&&NOTAX[k]?' nt':'')+'">'+esc(k)+'</span>'+(child?'<button type="button" class="pnl-ico pnl-ungrp" data-pungrp="'+esc(kind+"|"+k)+'" title="Remove from group">\u2197</button>':'')+'</span></th>'+cells(m=>zu(val(m,k)))+'</tr>'+(dOpen?det(k,child):''); };
     let h=''; order.forEach(o=>{ if(o.k){ h+=item(o.k,false); return; } const ks=groups[o.g], key=kind+"|"+o.g, open=!PNLC[key];
       const allTaxed=ks.every(k=>!NOTAX[k]), anyTaxed=ks.some(k=>!NOTAX[k]);
       const gsw=''; const _g0=INC?'<button type="button" class="pnl-sw'+(allTaxed?' on':anyTaxed?' mix':'')+'" data-tsg="'+esc(o.g)+'" title="Tax all / none in this group"><span></span></button>':'';
-      h+='<tr'+(PNLC["s|"+key]?' data-dcol="'+esc(PNLC["s|"+key])+'"':'')+' class="pnl-grp'+(open?' open':'')+'" draggable="true" data-pgrp="'+esc(key)+'"><th scope="row"><span class="pnl-lbl">'+grip+gsw+'<span class="pnl-car">'+(open?'\u2212':'+')+'</span><span class="pnl-name">'+esc(o.g)+'</span><span class="pnl-cnt">'+ks.length+'</span><button type="button" class="pnl-ico pnl-ren" data-pren="'+esc(key)+'" title="Rename group">\u270E</button><button type="button" class="pnl-ico pnl-dis" data-pdis="'+esc(key)+'" title="Ungroup all">\u00D7</button></span></th>'+cells(m=>zu(ks.reduce((a,k)=>a+val(m,k),0)))+'</tr>';
+      h+='<tr'+(open&&PNLC["s|"+key]?' data-dcol="'+esc(PNLC["s|"+key])+'"':'')+' class="pnl-grp'+(open?' open':'')+'" draggable="true" data-pgrp="'+esc(key)+'"><th scope="row"><span class="pnl-lbl">'+grip+gsw+'<span class="pnl-car">'+(open?'\u2212':'+')+'</span><span class="pnl-name">'+esc(o.g)+'</span><span class="pnl-cnt">'+ks.length+'</span><button type="button" class="pnl-ico pnl-ren" data-pren="'+esc(key)+'" title="Rename group">\u270E</button><button type="button" class="pnl-ico pnl-dis" data-pdis="'+esc(key)+'" title="Ungroup all">\u00D7</button></span></th>'+cells(m=>zu(ks.reduce((a,k)=>a+val(m,k),0)))+'</tr>';
       if(open) ks.forEach(k=>{ h+=item(k,true); }); });
     return h; }
   let LASTM=null, PSM=null, PSORT="tot", PCOLM={};
-  (function(){ let raf=0; const chk=()=>{ raf=0; const c=document.querySelector(".card.lg-pnl"), h=c&&c.querySelector(".pnl-head"); if(!c||!h) return; const st=c.getBoundingClientRect().top<-1; if(st!==c.classList.contains("pnl-stuck")){ c.classList.toggle("pnl-stuck",st); } }; window.addEventListener("scroll",()=>{ if(!raf) raf=requestAnimationFrame(chk); },{passive:true}); })();
+  (function(){ let raf=0; const chk=()=>{ raf=0; const c=document.querySelector(".card.lg-pnl"), h=c&&c.querySelector(".pnl-head"); if(!c||!h) return; const st=h.getBoundingClientRect().top<=0.5&&c.getBoundingClientRect().top<-4; if(st!==c.classList.contains("pnl-stuck")){ c.classList.toggle("pnl-stuck",st); } }; window.addEventListener("scroll",()=>{ if(!raf) raf=requestAnimationFrame(chk); },{passive:true}); })();
   function pnlAnchored(tr,fn){ const a=tr.getAttribute("data-pdet")?"data-pdet":"data-pgrp", key=tr.getAttribute(a), y=tr.getBoundingClientRect().top; fn(); const n=document.querySelector('#lg_d_pnl tr['+a+'="'+CSS.escape(key)+'"]'); if(n){ const d=n.getBoundingClientRect().top-y; if(Math.abs(d)>1) window.scrollBy(0,d); } }
   function pnlDcol(){ document.querySelectorAll("#lg_d_pnl tr[data-dcol]").forEach(tr=>{ const c=tr.getAttribute("data-dcol"); const td=tr.querySelector('td[data-pcol="'+CSS.escape(c)+'"]'); if(td) td.classList.add("pnl-dcol"); }); }
   function pnlHeat(){ const mode=PNLC.__heat||"off"; document.querySelectorAll("#pnlHeat [data-pheat]").forEach(b=>b.classList.toggle("on",b.getAttribute("data-pheat")===mode)); const host=$("lg_d_pnl"); if(host) host.classList.toggle("heat-on",mode!=="off"); if(mode==="off") return;
@@ -1936,6 +1938,7 @@
     const pc=t.closest("td[data-pcol]"), ptr=pc&&pc.closest("#lg_d_pnl tr[data-pdet],#lg_d_pnl tr[data-pgrp]");
     if(pc&&ptr){ const v=pc.getAttribute("data-pcol"), cur=PNLC.__sort||"tot"; const dk=ptr.getAttribute("data-pdet"), gk=ptr.getAttribute("data-pgrp");
       const isOpen=dk?!!PNLC[dk]:!PNLC[gk];
+      if(!isOpen) return;
       const sk="s|"+(dk||gk), lcur=PNLC[sk]||PSORT;
       if(lcur===v||v===PSORT) delete PNLC[sk]; else PNLC[sk]=v;
       savePnlC(); pnlAnchored(ptr,()=>renderDash()); return; }
