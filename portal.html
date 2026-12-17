@@ -760,6 +760,18 @@
   .ts-foot>div{display:flex;flex-direction:column;gap:2px}
   .ts-foot b{font-size:18px;font-variant-numeric:tabular-nums}
   .ts-k{font-size:12px;color:var(--muted)}
+  .tsx-sum{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin:2px 0 12px}
+  .tsx-sum>div:not(.tsx-hint){display:flex;flex-direction:column;gap:2px}
+  .tsx-sum b{font-size:18px;font-variant-numeric:tabular-nums;color:var(--text)}
+  .tsx-hint{margin-left:auto;font-size:12px;color:var(--muted-2)}
+  .tsx-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .tsx-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 11px;border-radius:999px;border:1px solid rgba(110,139,255,.35);background:rgba(110,139,255,.12);color:var(--text);font:500 12.5px var(--fb);cursor:pointer;transition:background .15s,border-color .15s,opacity .15s}
+  .tsx-chip:hover{border-color:var(--brand-2)}
+  .tsx-chip .tsx-a{font-variant-numeric:tabular-nums;color:var(--muted)}
+  .tsx-chip .tsx-s{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--brand-2)}
+  .tsx-chip.off{background:rgba(255,255,255,.03);border-color:var(--line);opacity:.7}
+  .tsx-chip.off .tsx-s{color:var(--muted-2)}
+
   @media(max-width:560px){.ts-row{grid-template-columns:10px 1fr auto 38px;}.ts-lbl,.ts-tax{display:none}}
   .lg-pnl.pnl-wide{max-width:none}
   .pnl-scroll{overflow-x:auto;margin:0 -4px;padding:0 4px}
@@ -1687,10 +1699,11 @@
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-wok]"); if(!b) return; const k=b.getAttribute("data-wok"); if(WRITEOFF[k]) delete WRITEOFF[k]; else WRITEOFF[k]=1; try{ localStorage.setItem("lgWriteOff",JSON.stringify(WRITEOFF)); }catch(_){} renderDash(); });
   function renderTaxSplit(M){ const el=$("lg_d_taxsplit"); if(!el) return; const amt={}; Object.keys(M.cashBySrc).forEach(k=>amt[k]=(amt[k]||0)+M.cashBySrc[k]); Object.keys(M.giftBySrc).forEach(k=>amt[k]=(amt[k]||0)+M.giftBySrc[k]);
     const keys=Object.keys(amt).sort((a,b)=>amt[b]-amt[a]); let tT=0,tN=0; const r=cfg.tax_rate, col=k=>(typeof OVCOLORS!=="undefined"&&OVCOLORS[k])||"#8793AE";
-    let h='<div class="ts-rows">'; keys.forEach(k=>{ const off=!!NOTAX[k], v=amt[k]; if(off) tN+=v; else tT+=v; h+='<div class="ts-row'+(off?' off':'')+'"><span class="ts-dot" style="background:'+col(k)+'"></span><span class="ts-name">'+esc(k)+'</span><span class="ts-amt">'+lgUSD(v)+'</span><button type="button" class="ts-sw'+(off?'':' on')+'" data-tsk="'+esc(k)+'"><span></span></button><span class="ts-lbl">'+(off?'Not taxed':'Taxed')+'</span><span class="ts-tax">'+(off?'\u2014':lgUSD(v*r))+'</span></div>'; });
-    if(!keys.length) h+='<div class="lg-muted">No revenue in this range</div>';
-    h+='</div><div class="ts-foot"><div><span class="ts-k">Taxed</span><b>'+lgUSD(tT)+'</b><span class="ts-k">'+lgUSD(tT*r)+' tax before write-offs</span></div><div><span class="ts-k">Not taxed</span><b>'+lgUSD(tN)+'</b><span class="ts-k">'+(tT+tN>0?Math.round(tN/(tT+tN)*100):0)+'% of revenue</span></div></div>';
-    el.innerHTML=h; }
+    keys.forEach(k=>{ if(NOTAX[k]) tN+=amt[k]; else tT+=amt[k]; });
+    let h='<div class="tsx-sum"><div><span class="ts-k">Taxed</span><b>'+lgUSD(tT)+'</b><span class="ts-k">'+lgUSD(tT*r)+' tax before write-offs</span></div><div><span class="ts-k">Not taxed</span><b>'+lgUSD(tN)+'</b><span class="ts-k">'+(tT+tN>0?Math.round(tN/(tT+tN)*100):0)+'% of revenue</span></div><div class="tsx-hint">Click a source to switch it</div></div><div class="tsx-chips">';
+    keys.forEach(k=>{ const off=!!NOTAX[k]; h+='<button type="button" class="tsx-chip'+(off?' off':'')+'" data-tsk="'+esc(k)+'" title="'+(off?'Not taxed':'Taxed \u00b7 '+lgUSD(amt[k]*r))+'"><span class="ts-dot" style="background:'+col(k)+'"></span><span class="tsx-n">'+esc(k)+'</span><span class="tsx-a">'+lgUSD(amt[k])+'</span><span class="tsx-s">'+(off?'Not taxed':'Taxed')+'</span></button>'; });
+    if(!keys.length) h+='<span class="lg-muted">No revenue in this range</span>';
+    el.innerHTML=h+'</div>'; }
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-tsk]"); if(!b) return; const k=b.getAttribute("data-tsk"); if(NOTAX[k]) delete NOTAX[k]; else NOTAX[k]=1; try{ localStorage.setItem("lgNoTax",JSON.stringify(NOTAX)); }catch(_){} renderDash(); });
   function renderDash(){
     renderPf();
