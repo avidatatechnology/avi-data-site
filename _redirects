@@ -1,1 +1,33 @@
-/*           /index.html           200
+# Old asset paths (emails, cached links, browsers asking for /favicon.ico)
+/favicon-48.png   /assets/favicon-48.png   301
+/favicon-96.png   /assets/favicon-96.png   301
+/favicon.ico   /assets/favicon.ico   301
+/favicon.svg   /assets/favicon.svg   301
+/android-chrome-192.png   /assets/android-chrome-192.png   301
+/android-chrome-512.png   /assets/android-chrome-512.png   301
+/apple-touch-icon.png   /assets/apple-touch-icon.png   301
+/og-image.png   /assets/og-image.png   301
+/avi-email-logo.png   /assets/avi-email-logo.png   301
+/site.webmanifest   /assets/site.webmanifest   301
+
+# Pages (clean URLs, with or without trailing slash)
+/portal        /portal.html       200
+/portal/*      /portal.html       200
+/services      /services.html     200
+/services/     /services.html     200
+/work          /work.html         200
+/work/         /work.html         200
+/insights      /insights.html     200
+/insights/     /insights.html     200
+/work/dealership-platform       /work/dealership-platform.html       200
+/work/dealership-platform/      /work/dealership-platform.html       200
+/work/wealth-platform           /work/wealth-platform.html           200
+/work/wealth-platform/          /work/wealth-platform.html           200
+/work/workforce-dashboard       /work/workforce-dashboard.html       200
+/work/workforce-dashboard/      /work/workforce-dashboard.html       200
+/insights/custom-dashboard-vs-bi-tool    /insights/custom-dashboard-vs-bi-tool.html   200
+/insights/custom-dashboard-vs-bi-tool/   /insights/custom-dashboard-vs-bi-tool.html   200
+/insights/outgrown-spreadsheets          /insights/outgrown-spreadsheets.html         200
+/insights/outgrown-spreadsheets/         /insights/outgrown-spreadsheets.html         200
+# Everything else → homepage
+/*             /index.html        200
