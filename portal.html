@@ -844,6 +844,10 @@
   #lg_d_pnl th.pnl-sortable[data-psort]:hover{color:var(--text)}
   #lg_d_pnl th.pnl-sortable.on{color:var(--brand-2)}
   .pnl-sarr{margin-right:5px;font-size:9px}
+  #lg_d_pnl tr[data-pdet] td[data-pcol],#lg_d_pnl tr[data-pgrp] td[data-pcol]{cursor:pointer}
+  #lg_d_pnl tr[data-pdet] td[data-pcol]:hover,#lg_d_pnl tr[data-pgrp] td[data-pcol]:hover{color:var(--brand-2);box-shadow:inset 0 -1px 0 rgba(110,139,255,.5)}
+  #lg_d_pnl tr.pnl-det td.pnl-scol{color:var(--text)}
+  #lg_d_pnl td.pnl-scol{background:rgba(110,139,255,.06)}
   .pnl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
   .pnl-head .ch{margin:0}
   .pnl-tools{display:flex;gap:6px}
@@ -1880,6 +1884,12 @@
     const ds=t.closest("[data-pdis]"); if(ds){ e.stopPropagation(); const [kd,...r]=ds.getAttribute("data-pdis").split("|"); const g=r.join("|"); pnlSetGroup(kd,pnlMembers(kd,g),""); return; }
     const rn=t.closest("[data-pren]"); if(rn){ e.stopPropagation(); pnlRename(rn.getAttribute("data-pren")); return; }
     const so=t.closest("[data-psort]"); if(so&&so.closest("#lg_d_pnl")){ const v=so.getAttribute("data-psort"); if(v==="tot"||PNLC.__sort===v) delete PNLC.__sort; else PNLC.__sort=v; savePnlC(); renderDash(); return; }
+    const pc=t.closest("td[data-pcol]"), ptr=pc&&pc.closest("#lg_d_pnl tr[data-pdet],#lg_d_pnl tr[data-pgrp]");
+    if(pc&&ptr){ const v=pc.getAttribute("data-pcol"), cur=PNLC.__sort||"tot"; const dk=ptr.getAttribute("data-pdet"), gk=ptr.getAttribute("data-pgrp");
+      const isOpen=dk?!!PNLC[dk]:!PNLC[gk];
+      if(isOpen&&cur===v){ if(dk) delete PNLC[dk]; else PNLC[gk]=1; }
+      else { if(v==="tot") delete PNLC.__sort; else PNLC.__sort=v; if(dk) PNLC[dk]=1; else delete PNLC[gk]; }
+      savePnlC(); renderDash(); return; }
     const dt=t.closest("[data-pdet]"); if(dt&&dt.closest("#lg_d_pnl")){ const k=dt.getAttribute("data-pdet"); if(PNLC[k]) delete PNLC[k]; else PNLC[k]=1; savePnlC(); renderDash(); return; }
     const gr=t.closest("[data-pgrp]"); if(gr){ const k=gr.getAttribute("data-pgrp"); if(PNLC[k]) delete PNLC[k]; else PNLC[k]=1; savePnlC(); renderDash(); return; }
     const all=t.closest("[data-pnlall]"); if(all){ const open=all.getAttribute("data-pnlall")==="open"; const keepS=PNLC.__sort; PNLC={}; if(keepS) PNLC.__sort=keepS; if(!open){ ["income","expense"].forEach(kd=>Object.values(PNLG[kd]||{}).forEach(g=>{ if(g) PNLC[kd+"|"+g]=1; })); } savePnlC(); renderDash(); return; }
@@ -1915,7 +1925,7 @@
     const cashSrcs=uni("cashBySrc").sort(byTot("cashBySrc")), giftSrcs=uni("giftBySrc"), catKeys=uni("expCat").sort(byTot("expCat"));
     const zu=v=>Math.abs(Number(v)||0)<0.005?'<span class="pnl-z">\u2014</span>':lgUSD(v);
     const anyGift=cols.some(c=>c.m.giftInc>0)||M.giftInc>0;
-    const cells=(fn,cls)=>cols.map(c=>'<td'+(cls?' class="'+cls+'"':'')+'>'+fn(c.m)+'</td>').join("")+(multi?'<td class="pnl-tot'+(cls?" "+cls:"")+'">'+fn(M)+'</td>':"");
+    const cells=(fn,cls)=>cols.map(c=>{ const cl=(cls?cls:"")+(multi&&PSORT===c.ym?" pnl-scol":""); return '<td'+(cl.trim()?' class="'+cl.trim()+'"':'')+(multi?' data-pcol="'+c.ym+'"':'')+'>'+fn(c.m)+'</td>'; }).join("")+(multi?'<td class="pnl-tot'+(cls?" "+cls:"")+'" data-pcol="tot">'+fn(M)+'</td>':"");
     const secRow=(t)=>'<tr class="pnl-trsec"><td colspan="'+(cols.length+1+(multi?1:0))+'">'+t+'</td></tr>';
     const row=(label,fn,rowCls,cellCls)=>'<tr'+(rowCls?' class="'+rowCls+'"':'')+'><th scope="row">'+label+'</th>'+cells(fn,cellCls)+'</tr>';
 
