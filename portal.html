@@ -324,6 +324,14 @@
   .lg-tab.active{background:rgba(110,139,255,.14);border-color:rgba(110,139,255,.4);color:var(--text)}
   .lg-form{margin:0 0 16px}
   .lg-grid{display:grid;gap:12px;margin-top:6px}
+  .lg-grid-txn{grid-template-columns:150px 1fr 1fr 1.4fr 130px}
+  @media(max-width:900px){.lg-grid-txn{grid-template-columns:1fr 1fr}}
+  .lg-txnbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 18px 6px}
+  .lg-txnbar input{flex:1;min-width:180px}
+  .lg-txntot{margin-left:auto;display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
+  .lg-txntot span:first-child{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .lg-txntot b{font-size:18px}
+  body:not(.lg-cam) #lg_r_table th:nth-child(3),body:not(.lg-cam) #lg_r_table td:nth-child(3),body:not(.lg-cam) #lg_r_table th:nth-child(4),body:not(.lg-cam) #lg_r_table td:nth-child(4),body:not(.lg-cam) #lg_r_table th:nth-child(6),body:not(.lg-cam) #lg_r_table td:nth-child(6){display:none}
   .lg-grid-t{grid-template-columns:150px 1fr 100px 120px auto}
   .lg-grid-p{grid-template-columns:150px 170px 1fr 150px}
   .lg-grid label,.lg-form>label{margin-top:0}
@@ -909,6 +917,7 @@
   <div class="sb-brand"><span class="mark"><svg viewBox="0 0 1024 1024" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" style="display:block"><defs><linearGradient id="lg1" x1="120" y1="210" x2="760" y2="800" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6E8BEF"/><stop offset="1" stop-color="#57C4E6"/></linearGradient></defs><rect width="1024" height="1024" rx="225.28" ry="225.28" fill="#0A0E1A"/><g transform="translate(158.68,152.46) scale(0.6901)"><polyline points="112,800 320,202 533,800 744,202" fill="none" stroke="url(#lg1)" stroke-width="120" stroke-linecap="round" stroke-linejoin="round"/><circle cx="320" cy="770" r="60" fill="#6E8BEF"/><line x1="915" y1="438" x2="915" y2="800" stroke="#6E8BEF" stroke-width="116" stroke-linecap="round"/><circle cx="915" cy="242" r="60" fill="#6E8BEF"/></g></svg></span><div class="sb-name"><b>Avi Data</b><small>Technology</small></div></div>
   <nav class="sb-nav">
     <a class="active" id="navPrimary" href="#"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg><span id="navPrimaryLabel">Dashboard</span></a>
+    <a id="navCam" href="#" style="display:none"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3z"/></svg><span>Cam Performance</span></a>
     <a href="https://avidatatechnology.com"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg><span>Back to site</span></a>
   </nav>
   <div class="sb-foot"><div class="sb-who" id="who"></div><button class="pill pill-ghost" id="logout" style="display:none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg><span>Log out</span></button></div>
@@ -986,9 +995,10 @@
   <!-- SPECIAL: private ledger (role: special) -->
   <div id="specialView" style="display:none">
     <div class="head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
-      <div><div class="eyebrow">Private · owner only</div><h1>Ledger</h1></div>
-      <div class="lg-tabs">
+      <div><div class="eyebrow">Private · owner only</div><h1 id="lgTitle">Ledger</h1></div>
+      <div class="lg-tabs" id="lgTabs">
         <button class="lg-tab active" data-lg="dash">Dashboard</button>
+        <button class="lg-tab" data-lg="txn">Transactions</button>
         <button class="lg-tab" data-lg="rev">Revenue</button>
         <button class="lg-tab" data-lg="exp">Expenses</button>
         <button class="lg-tab" data-lg="set">Settings</button>
@@ -1005,23 +1015,40 @@
         <div class='pf-cd pf-end' data-pf='end'><button type='button' class='pf-cd-btn'><span class='pf-cd-val'></span><svg class='pf-cd-car' width='10' height='6' viewBox='0 0 10 6' fill='none'><path d='M1 1l4 4 4-4' stroke='currentColor' stroke-width='1.5'/></svg></button><div class='pf-cd-menu'></div></div>
       </div>
       <div class="summary" id="lg_d_kpis"></div>
-      <div class="card lg-work"><div class="ch">Work</div><div class="summary lg-work-kpis" id="lg_d_avg"></div></div>
       <div class="card lg-taxsplit"><div class="ch">Taxed vs not taxed</div><div id="lg_d_taxsplit"></div></div>
       <div class="card lg-pnl"><div class="ch">Profit &amp; Loss &middot; <span id="lg_pnl_month" style="color:var(--muted);font-weight:400"></span></div><div id="lg_d_pnl"></div></div>
     </div>
 
     <!-- ===== REVENUE SUBTABS ===== -->
     <div id="lgRevTabs" style="display:none">
-      <div class="lg-subtabs">
-        <button class="lg-subtab" data-rev="overview">Overview</button>
-        <button class="lg-subtab" data-rev="chaturbate">Chaturbate</button>
-        <button class="lg-subtab" data-rev="StripChat">StripChat</button>
-        <button class="lg-subtab" data-rev="Venmo">Venmo</button>
-        <button class="lg-subtab" data-rev="CashApp">CashApp</button>
-        <button class="lg-subtab" data-rev="Zelle">Zelle</button>
-        <button class="lg-subtab" data-rev="Fansly">Fansly</button>
-        <button class="lg-subtab" data-rev="Apple Pay">Apple Pay</button>
-        <button class="lg-subtab" data-rev="Gifts">Gifts</button>
+      <div class="lg-subtabs" id="lgRevSubtabs"></div>
+    </div>
+
+    <!-- ===== CAM PERFORMANCE ===== -->
+    <div id="lgCamTabs" style="display:none">
+      <div class="lg-subtabs"><button class="lg-subtab" data-cam="chaturbate">Chaturbate</button><button class="lg-subtab" data-cam="StripChat">StripChat</button></div>
+    </div>
+    <div id="lgCamWork" style="display:none">
+      <div class="card lg-work"><div class="ch">Work</div><div class="summary lg-work-kpis" id="lg_d_avg"></div></div>
+    </div>
+
+    <!-- ===== TRANSACTIONS (sheet-style revenue tracker) ===== -->
+    <div id="lgTxn" style="display:none">
+      <div class="card lg-form">
+        <div class="ch">Add transaction</div>
+        <div class="lg-grid lg-grid-txn">
+          <div><label>Date</label><div class="dp"><input type="text" class="dpi" id="lg_t_date" placeholder="mm/dd/yyyy" autocomplete="off"><button type="button" class="dpbtn" tabindex="-1"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button></div></div>
+          <div><label>Account</label><input type="text" id="lg_t_acct" list="lgAcctList" placeholder="BOA Checking" autocomplete="off"></div>
+          <div><label>Type <span class="lg-optlbl">pick or type a new one</span></label><input type="text" id="lg_t_type" list="lgTypeList" placeholder="Chaturbate" autocomplete="off"></div>
+          <div><label>Notes</label><input type="text" id="lg_t_notes" placeholder="optional" autocomplete="off"></div>
+          <div><label>Amount ($)</label><input type="number" step="0.01" id="lg_t_amt" placeholder="0.00"></div>
+        </div>
+        <datalist id="lgTypeList"></datalist><datalist id="lgAcctList"></datalist>
+        <div class="lg-actions"><button class="btn" id="lg_t_add" style="width:auto">Add</button><span class="msg" id="lg_t_msg"></span></div>
+      </div>
+      <div class="card lg-tablecard">
+        <div class="lg-txnbar"><input type="text" id="lg_t_q" placeholder="Search notes, type, account…" autocomplete="off"><select id="lg_t_ftype" class="lg-ovsel"><option value="all">All types</option></select><div class="lg-txntot"><span>Total</span><b id="lg_t_total">$0.00</b><span id="lg_t_count" class="lg-muted"></span></div></div>
+        <div class="lg-scroll"><table class="lgt" id="lg_t_table"><thead><tr><th>Date</th><th>Account</th><th>Type</th><th>Notes</th><th class="num">Amount</th><th></th></tr></thead><tbody id="lg_t_body"></tbody></table></div>
       </div>
     </div>
 
@@ -1302,13 +1329,30 @@
   function parseTime(s){ s=(s||"").trim().toLowerCase(); if(!s) return null; const ap=/p/.test(s)?"pm":(/a/.test(s)?"am":null); const dig=s.replace(/[^0-9:]/g,""); if(!dig) return null; let h,m; if(dig.includes(":")){ const parts=dig.split(":"); h=parseInt(parts[0],10); m=parseInt(parts[1]||"0",10); } else if(dig.length<=2){ h=parseInt(dig,10); m=0; } else { m=parseInt(dig.slice(-2),10); h=parseInt(dig.slice(0,-2),10); } if(isNaN(h)||isNaN(m)) return null; if(ap==="pm"&&h<12) h+=12; if(ap==="am"&&h===12) h=0; if(h<0||h>23||m<0||m>59) return null; return pad2n(h)+":"+pad2n(m); }
   function to12(hhmm){ if(!hhmm) return ""; const p=hhmm.split(":"); let H=+p[0]; const M=+p[1]; const ap=H>=12?"PM":"AM"; H=H%12||12; return H+":"+pad2n(M)+" "+ap; }
 
-  function ledgerShow(which){ lgTab=which; const rev=which==="rev"; if(which==="dash") renderDash(); show($("lgDash"),which==="dash"); show($("lgRevTabs"),rev); show($("lgRevOv"),rev&&revSrc==="overview"); show($("lgSess"),rev&&revSrc==="chaturbate"); show($("lgRevSrc"),rev&&revSrc!=="overview"&&revSrc!=="chaturbate"); show($("lgExp"),which==="exp"); show($("lgSet"),which==="set"); document.querySelectorAll(".lg-tab").forEach(b=>b.classList.toggle("active",b.getAttribute("data-lg")===which)); if(rev){ renderRevTabs(); renderPf(); if(revSrc==="overview") renderRevOv(); else if(revSrc==="chaturbate"){ renderLiveCard(); renderCbSummary(); renderSessions(); } else renderRevSrc(); } window.scrollTo(0,0); document.body.classList.remove("nav-open"); }
+  function ledgerShow(which){ camMode=(which==="cam"); lgTab=which; const cam=camMode, rev=which==="rev";
+    if(cam) revSrc=(camSub==="StripChat")?"StripChat":"chaturbate"; else if(revSrc==="chaturbate") revSrc="Chaturbate";
+    document.body.classList.toggle("lg-cam",cam); if($("lgTitle")) $("lgTitle").textContent=cam?"Cam Performance":"Ledger"; show($("lgTabs"),!cam);
+    if(which==="dash"||cam) renderDash();
+    show($("lgDash"),which==="dash"); show($("lgTxn"),which==="txn"); show($("lgRevTabs"),rev); show($("lgCamTabs"),cam); show($("lgCamWork"),cam);
+    show($("lgRevOv"),rev&&revSrc==="overview"); show($("lgSess"),cam&&revSrc==="chaturbate"); show($("lgRevSrc"),(cam&&revSrc==="StripChat")||(rev&&revSrc!=="overview"));
+    show($("lgExp"),which==="exp"); show($("lgSet"),which==="set");
+    document.querySelectorAll(".lg-tab").forEach(b=>b.classList.toggle("active",b.getAttribute("data-lg")===which));
+    if($("navPrimary")) $("navPrimary").classList.toggle("active",!cam); if($("navCam")) $("navCam").classList.toggle("active",cam);
+    document.querySelectorAll("[data-cam]").forEach(b=>b.classList.toggle("on",b.getAttribute("data-cam")===camSub));
+    if(cam){ renderPf(); if(revSrc==="chaturbate"){ renderLiveCard(); renderCbSummary(); renderSessions(); } else renderRevSrc(); }
+    else if(rev){ renderRevTabs(); renderPf(); if(revSrc==="overview") renderRevOv(); else renderRevSrc(); }
+    if(which==="txn") renderTxn();
+    window.scrollTo(0,0); document.body.classList.remove("nav-open"); }
+  function camShow(sub){ camSub=sub; ledgerShow("cam"); }
+  const BASE_TYPES=["Chaturbate","StripChat","Venmo","CashApp","Zelle","Fansly","Apple Pay","Gifts"];
+  const TYPE_PALETTE=["#F5C04A","#7BD88F","#E879F9","#60A5FA","#F97316","#2DD4BF","#A3E635","#FB7185","#38BDF8","#FACC15"];
+  function revTypes(){ const seen={}, out=[]; BASE_TYPES.forEach(t=>{ seen[t]=1; out.push(t); }); const extra={}; expenses.forEach(e=>{ if((e.kind||"expense")==="income"&&e.source&&!seen[e.source]) extra[e.source]=1; }); Object.keys(extra).sort((a,b)=>a.localeCompare(b)).forEach(t=>out.push(t)); let k=0; out.forEach(t=>{ if(typeof OVCOLORS!=="undefined"&&!OVCOLORS[t]){ OVCOLORS[t]=TYPE_PALETTE[k++%TYPE_PALETTE.length]; } }); return out; }
   function revShow(src){ revSrc=src; ledgerShow("rev"); }
-  function renderRevTabs(){ document.querySelectorAll("[data-rev]").forEach(b=>b.classList.toggle("on",b.getAttribute("data-rev")===revSrc)); }
+  function renderRevTabs(){ const el=$("lgRevSubtabs"); if(el){ const types=revTypes(); const h='<button class="lg-subtab" data-rev="overview">Overview</button>'+types.map(t=>'<button class="lg-subtab" data-rev="'+esc(t)+'">'+esc(t)+'</button>').join(""); if(el._h!==h){ el.innerHTML=h; el._h=h; } } document.querySelectorAll("#lgRevSubtabs [data-rev]").forEach(b=>b.classList.toggle("on",b.getAttribute("data-rev")===revSrc)); }
   function revRows(){ return expenses.filter(e=>(e.kind||"expense")==="income" && (e.source||"")===revSrc); }
-  async function addRev(){ if(revSrc==="StripChat"){ const tok=parseInt(($("lg_r_tok").value||"").replace(/[^0-9]/g,""),10); if(!tok){ const m=$("lg_r_msg"); m.className="msg err"; m.textContent="Enter tokens."; return; } $("lg_r_amt").value=(tok*(cfg.sc_token_rate||0)).toFixed(2); } const rec={ txn_date:dispToIso($("lg_r_date").value)||today, amount:parseFloat($("lg_r_amt").value)||0, notes:$("lg_r_notes").value.trim()||null, minutes:parseMins($("lg_r_min").value), kind:"income", source:revSrc, account:null, category:null, brand:null }; if(revSrc==="StripChat"){ rec.tokens=parseInt(($("lg_r_tok").value||"").replace(/[^0-9]/g,""),10)||0; rec.amount=Math.round(rec.tokens*(cfg.sc_token_rate||0)*100)/100; } const m=$("lg_r_msg"); if(!rec.amount){ m.className="msg err"; m.textContent="Enter an amount."; return; } $("lg_r_add").disabled=true; m.className="msg info"; m.textContent="Saving\u2026"; const { error }=await sb.from("expenses").insert(rec); $("lg_r_add").disabled=false; if(error){ m.className="msg err"; m.textContent=error.message; return; } $("lg_r_amt").value="";$("lg_r_notes").value="";$("lg_r_min").value=""; if($("lg_r_tok")){ $("lg_r_tok").value=""; $("lg_r_tokusd").textContent=""; } m.className="msg ok"; m.textContent=revSrc+" revenue added."; await fetchExpenses(); renderAll(); }
+  async function addRev(){ if(camMode&&revSrc==="StripChat"){ const tok=parseInt(($("lg_r_tok").value||"").replace(/[^0-9]/g,""),10); if(!tok){ const m=$("lg_r_msg"); m.className="msg err"; m.textContent="Enter tokens."; return; } $("lg_r_amt").value=(tok*(cfg.sc_token_rate||0)).toFixed(2); } const rec={ txn_date:dispToIso($("lg_r_date").value)||today, amount:parseFloat($("lg_r_amt").value)||0, notes:$("lg_r_notes").value.trim()||null, minutes:parseMins($("lg_r_min").value), kind:"income", source:revSrc, account:null, category:null, brand:null }; if(camMode&&revSrc==="StripChat"){ rec.tokens=parseInt(($("lg_r_tok").value||"").replace(/[^0-9]/g,""),10)||0; rec.amount=Math.round(rec.tokens*(cfg.sc_token_rate||0)*100)/100; } const m=$("lg_r_msg"); if(!rec.amount){ m.className="msg err"; m.textContent="Enter an amount."; return; } $("lg_r_add").disabled=true; m.className="msg info"; m.textContent="Saving\u2026"; const { error }=await sb.from("expenses").insert(rec); $("lg_r_add").disabled=false; if(error){ m.className="msg err"; m.textContent=error.message; return; } $("lg_r_amt").value="";$("lg_r_notes").value="";$("lg_r_min").value=""; if($("lg_r_tok")){ $("lg_r_tok").value=""; $("lg_r_tokusd").textContent=""; } m.className="msg ok"; m.textContent=revSrc+" revenue added."; await fetchExpenses(); renderAll(); }
   async function saveRev(id){ const rec={ txn_date:dispToIso($("erv_date_"+id).value)||today, notes:($("erv_notes_"+id).value||"").trim()||null, amount:parseFloat($("erv_amt_"+id).value)||0, minutes:parseMins($("erv_min_"+id)?$("erv_min_"+id).value:"") }; if($("erv_tok_"+id)){ rec.tokens=parseInt(($("erv_tok_"+id).value||"").replace(/[^0-9]/g,""),10)||0; rec.amount=Math.round(rec.tokens*(cfg.sc_token_rate||0)*100)/100; } const { error }=await sb.from("expenses").update(rec).eq("id",id); if(error){ alert(error.message); return; } editingRev=null; await fetchExpenses(); renderAll(); }
-  function renderRevSrc(){ try{ renderScStats(); }catch(_){} if(revSrc==="chaturbate"||revSrc==="overview"||!$("lg_r_title")) return; const SC=revSrc==="StripChat"; $("lg_r_title").textContent=SC?"Log StripChat tokens":"Add "+revSrc+" revenue"; show($("lg_r_amtwrap"),!SC); show($("lg_r_tokwrap"),SC); $("lg_r_tokth").style.display=""; { const th=$("lg_r_tokth"); const arr=th.querySelector(".lg-sarr"); th.firstChild&&th.firstChild.nodeType===3?th.firstChild.nodeValue=(SC?"Tokens":"Token value"):0; } const tokOf=e=>SC?(e.tokens!=null?Number(e.tokens):null):(cfg.token_rate>0?Math.round(Number(e.amount)/cfg.token_rate):null); const tokCell=e=>{ const t=tokOf(e); return '<td class="num'+(SC?'':' lg-muted')+'">'+(t!=null?(SC?'':'\u2248')+lgN(t):"\u2014")+'</td>'; }; const rowsAll=revRows(); const bnd=pfBounds(),_rs=bnd[0],_re=bnd[1]; const inR=rowsAll.filter(e=>e.txn_date>=_rs&&e.txn_date<=_re); const tot=inR.reduce((a,b)=>a+Number(b.amount),0), allTime=rowsAll.reduce((a,b)=>a+Number(b.amount),0); const _lbl=pfRangeLabel(); let scTok=0; if(SC) inR.forEach(e=>scTok+=Number(e.tokens)||0); $("lg_r_kpis").innerHTML=kpi("Revenue",lgUSD(tot),_lbl,"grad")+(SC?kpi("Tokens",lgN(scTok),"at "+lgUSD(cfg.sc_token_rate||0)+" each",""):kpi("Token value",cfg.token_rate>0?"\u2248"+lgN(Math.round(tot/cfg.token_rate)):"\u2014","at "+lgUSD(cfg.token_rate)+" per token",""))+kpi("Taxes",lgUSD(tot*cfg.tax_rate),Math.round(cfg.tax_rate*100)+"%","warn")+kpi("Net",lgUSD(tot-tot*cfg.tax_rate),"","mint"); const col=revSort.col; const rows=inR.slice().sort((a,b)=>{ let va,vb; if(col==="amount"){ va=Number(a.amount);vb=Number(b.amount);} else if(col==="tokens"){ va=tokOf(a)||0; vb=tokOf(b)||0; } else if(col==="time"){ va=(a.minutes!=null?Number(a.minutes):-1); vb=(b.minutes!=null?Number(b.minutes):-1); } else if(col==="hourly"){ va=(a.minutes>0?Number(a.amount)/(a.minutes/60):-1); vb=(b.minutes>0?Number(b.amount)/(b.minutes/60):-1); } else { const fld=col==="date"?"txn_date":col; va=(a[fld]||"").toString().toLowerCase(); vb=(b[fld]||"").toString().toLowerCase(); } if(va<vb) return revSort.dir==="asc"?-1:1; if(va>vb) return revSort.dir==="asc"?1:-1; return 0; }); updateSortArrows("lg_r_table",revSort,"data-rsort"); if(!rows.length){ $("lg_r_body").innerHTML='<tr><td colspan="7" class="lg-empty">No '+revSrc+' entries in this range.</td></tr>'; return; } $("lg_r_body").innerHTML=rows.map(e=>{ if(editingRev===e.id){ return '<tr class="lg-liverow"><td><input class="lg-rowinp" id="erv_date_'+e.id+'" value="'+isoToDisp(e.txn_date)+'" placeholder="mm/dd/yyyy" style="width:110px"></td><td><input class="lg-rowinp" id="erv_notes_'+e.id+'" value="'+esc(e.notes)+'" style="width:100%"></td><td class="num"><input class="lg-rowinp" id="erv_min_'+e.id+'" value="'+(e.minutes!=null?fmtDur(Number(e.minutes)):"")+'" placeholder="h:mm" style="width:66px;text-align:right"></td><td class="num">'+(SC?'':'\u2014</td><td class="num">')+(SC?'<input class="lg-rowinp" id="erv_tok_'+e.id+'" inputmode="numeric" value="'+(e.tokens!=null?e.tokens:"")+'" style="width:90px;text-align:right"></td><td class="num">'+lgUSD(e.amount):'<input class="lg-rowinp" id="erv_amt_'+e.id+'" type="number" step="0.01" value="'+Number(e.amount)+'" style="width:90px;text-align:right">')+'</td><td class="num">\u2014</td><td class="num"><button class="lg-edit" data-ervsave="'+e.id+'">Save</button> <button class="lg-del" data-ervcancel="'+e.id+'">Cancel</button></td></tr>'; } return '<tr><td>'+isoToDisp(e.txn_date)+'</td><td class="lg-notes">'+esc(e.notes)+'</td><td class="num">'+(e.minutes!=null?fmtDur(Number(e.minutes)):"\u2014")+'</td>'+tokCell(e)+'<td class="num">'+lgUSD(e.amount)+'</td><td class="num">'+(e.minutes!=null&&Number(e.minutes)>0?lgUSD(Number(e.amount)/(Number(e.minutes)/60))+"/hr":"\u2014")+'</td><td class="num"><button class="lg-edit" data-ervedit="'+e.id+'">Edit</button> <button class="lg-del" data-lgdel-rev="'+e.id+'">Delete</button></td></tr>'; }).join(""); }
+  function renderRevSrc(){ try{ renderScStats(); }catch(_){} if(revSrc==="chaturbate"||revSrc==="overview"||!$("lg_r_title")) return; const SC=camMode&&revSrc==="StripChat"; if($("lg_r_min")&&$("lg_r_min").parentNode) show($("lg_r_min").parentNode,SC); $("lg_r_title").textContent=SC?"Log StripChat tokens":"Add "+revSrc+" revenue"; show($("lg_r_amtwrap"),!SC); show($("lg_r_tokwrap"),SC); $("lg_r_tokth").style.display=""; { const th=$("lg_r_tokth"); const arr=th.querySelector(".lg-sarr"); th.firstChild&&th.firstChild.nodeType===3?th.firstChild.nodeValue=(SC?"Tokens":"Token value"):0; } const tokOf=e=>SC?(e.tokens!=null?Number(e.tokens):null):(cfg.token_rate>0?Math.round(Number(e.amount)/cfg.token_rate):null); const tokCell=e=>{ const t=tokOf(e); return '<td class="num'+(SC?'':' lg-muted')+'">'+(t!=null?(SC?'':'\u2248')+lgN(t):"\u2014")+'</td>'; }; const rowsAll=revRows(); const bnd=pfBounds(),_rs=bnd[0],_re=bnd[1]; const inR=rowsAll.filter(e=>e.txn_date>=_rs&&e.txn_date<=_re); const tot=inR.reduce((a,b)=>a+Number(b.amount),0), allTime=rowsAll.reduce((a,b)=>a+Number(b.amount),0); const _lbl=pfRangeLabel(); let scTok=0; if(SC) inR.forEach(e=>scTok+=Number(e.tokens)||0); $("lg_r_kpis").innerHTML=kpi("Revenue",lgUSD(tot),_lbl,"grad")+(SC?kpi("Tokens",lgN(scTok),"at "+lgUSD(cfg.sc_token_rate||0)+" each",""):kpi("Token value",cfg.token_rate>0?"\u2248"+lgN(Math.round(tot/cfg.token_rate)):"\u2014","at "+lgUSD(cfg.token_rate)+" per token",""))+kpi("Taxes",lgUSD(tot*cfg.tax_rate),Math.round(cfg.tax_rate*100)+"%","warn")+kpi("Net",lgUSD(tot-tot*cfg.tax_rate),"","mint"); const col=revSort.col; const rows=inR.slice().sort((a,b)=>{ let va,vb; if(col==="amount"){ va=Number(a.amount);vb=Number(b.amount);} else if(col==="tokens"){ va=tokOf(a)||0; vb=tokOf(b)||0; } else if(col==="time"){ va=(a.minutes!=null?Number(a.minutes):-1); vb=(b.minutes!=null?Number(b.minutes):-1); } else if(col==="hourly"){ va=(a.minutes>0?Number(a.amount)/(a.minutes/60):-1); vb=(b.minutes>0?Number(b.amount)/(b.minutes/60):-1); } else { const fld=col==="date"?"txn_date":col; va=(a[fld]||"").toString().toLowerCase(); vb=(b[fld]||"").toString().toLowerCase(); } if(va<vb) return revSort.dir==="asc"?-1:1; if(va>vb) return revSort.dir==="asc"?1:-1; return 0; }); updateSortArrows("lg_r_table",revSort,"data-rsort"); if(!rows.length){ $("lg_r_body").innerHTML='<tr><td colspan="7" class="lg-empty">No '+revSrc+' entries in this range.</td></tr>'; return; } $("lg_r_body").innerHTML=rows.map(e=>{ if(editingRev===e.id){ return '<tr class="lg-liverow"><td><input class="lg-rowinp" id="erv_date_'+e.id+'" value="'+isoToDisp(e.txn_date)+'" placeholder="mm/dd/yyyy" style="width:110px"></td><td><input class="lg-rowinp" id="erv_notes_'+e.id+'" value="'+esc(e.notes)+'" style="width:100%"></td><td class="num"><input class="lg-rowinp" id="erv_min_'+e.id+'" value="'+(e.minutes!=null?fmtDur(Number(e.minutes)):"")+'" placeholder="h:mm" style="width:66px;text-align:right"></td><td class="num">'+(SC?'':'\u2014</td><td class="num">')+(SC?'<input class="lg-rowinp" id="erv_tok_'+e.id+'" inputmode="numeric" value="'+(e.tokens!=null?e.tokens:"")+'" style="width:90px;text-align:right"></td><td class="num">'+lgUSD(e.amount):'<input class="lg-rowinp" id="erv_amt_'+e.id+'" type="number" step="0.01" value="'+Number(e.amount)+'" style="width:90px;text-align:right">')+'</td><td class="num">\u2014</td><td class="num"><button class="lg-edit" data-ervsave="'+e.id+'">Save</button> <button class="lg-del" data-ervcancel="'+e.id+'">Cancel</button></td></tr>'; } return '<tr><td>'+isoToDisp(e.txn_date)+'</td><td class="lg-notes">'+esc(e.notes)+'</td><td class="num">'+(e.minutes!=null?fmtDur(Number(e.minutes)):"\u2014")+'</td>'+tokCell(e)+'<td class="num">'+lgUSD(e.amount)+'</td><td class="num">'+(e.minutes!=null&&Number(e.minutes)>0?lgUSD(Number(e.amount)/(Number(e.minutes)/60))+"/hr":"\u2014")+'</td><td class="num"><button class="lg-edit" data-ervedit="'+e.id+'">Edit</button> <button class="lg-del" data-lgdel-rev="'+e.id+'">Delete</button></td></tr>'; }).join(""); }
 
   async function fetchCfg(){ const { data }=await sb.from("ledger_config").select("*").maybeSingle(); if(data){ cfg={token_rate:+data.token_rate, tax_rate:+data.tax_rate, goal_revenue:+data.goal_revenue, goal_tokens:+data.goal_tokens, goal_revenue_daily:(data.goal_revenue_daily!=null?+data.goal_revenue_daily:0), goal_workdays:(data.goal_workdays!=null?+data.goal_workdays:20), sc_token_rate:(data.sc_token_rate!=null?+data.sc_token_rate:0.05)}; } else { await sb.from("ledger_config").insert({}); } }
   async function fetchSessions(){ const { data }=await sb.from("work_sessions").select("*").order("start_ts",{ascending:false}); sessions=data||[]; }
@@ -1545,7 +1589,30 @@
   const monthSessions=(ym)=>sessions.filter(s=>monthOf(s.session_date)===ym);
   const monthExpenses=(ym)=>expenses.filter(e=>monthOf(e.txn_date)===ym);
 
-  function renderAll(){ renderTokStatus(); renderPeriods(); renderDash(); renderSessions(); renderLiveCard(); renderExpenses(); renderSettings(); if($("lgRevTabs")){ renderRevTabs(); renderPf(); renderCbSummary(); renderRevSrc(); if($("lg_ov_line")&&lgTab==="rev"&&revSrc==="overview") renderRevOv(); } }
+  function txnAccounts(){ const s={"BOA Checking":1}; expenses.forEach(e=>{ if(e.account) s[e.account]=1; }); return Object.keys(s).sort(); }
+  function renderTxn(){ if(!$("lg_t_body")) return; const types=revTypes();
+    const tl=$("lgTypeList"), th=types.map(t=>'<option value="'+esc(t)+'">').join(""); if(tl._h!==th){ tl.innerHTML=th; tl._h=th; }
+    const al=$("lgAcctList"), ah=txnAccounts().map(a=>'<option value="'+esc(a)+'">').join(""); if(al._h!==ah){ al.innerHTML=ah; al._h=ah; }
+    const fs=$("lg_t_ftype"), fh='<option value="all">All types</option>'+types.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join(""); if(fs._h!==fh){ fs.innerHTML=fh; fs._h=fh; fs.value=types.indexOf(txnType)>=0?txnType:"all"; txnType=fs.value; }
+    if(!$("lg_t_date").value) $("lg_t_date").value=isoToDisp(today); if(!$("lg_t_acct").value) $("lg_t_acct").value="BOA Checking";
+    let rows=expenses.filter(e=>(e.kind||"expense")==="income");
+    if(txnType!=="all") rows=rows.filter(e=>(e.source||"Other")===txnType);
+    if(txnQ) rows=rows.filter(e=>((e.notes||"")+" "+(e.source||"")+" "+(e.account||"")).toLowerCase().indexOf(txnQ)>=0);
+    rows=rows.slice().sort((a,b)=>a.txn_date<b.txn_date?1:a.txn_date>b.txn_date?-1:((b.created_at||"")>(a.created_at||"")?1:-1));
+    const tot=rows.reduce((a,e)=>a+Number(e.amount||0),0); $("lg_t_total").textContent=lgUSD(tot); $("lg_t_count").textContent=rows.length+" row"+(rows.length!==1?"s":"");
+    if(!rows.length){ $("lg_t_body").innerHTML='<tr><td colspan="6" class="lg-empty">No transactions yet.</td></tr>'; return; }
+    const col=t=>(OVCOLORS&&OVCOLORS[t])||"#8793AE";
+    $("lg_t_body").innerHTML=rows.map(e=>{ if(editingTxn2===String(e.id)) return '<tr class="lg-liverow"><td>'+dpField("etx2_date_"+e.id,e.txn_date)+'</td><td><input class="lg-rowinp" id="etx2_acct_'+e.id+'" list="lgAcctList" value="'+esc(e.account||"")+'"></td><td><input class="lg-rowinp" id="etx2_type_'+e.id+'" list="lgTypeList" value="'+esc(e.source||"")+'"></td><td><input class="lg-rowinp" id="etx2_notes_'+e.id+'" value="'+esc(e.notes||"")+'"></td><td class="num"><input class="lg-rowinp" id="etx2_amt_'+e.id+'" type="number" step="0.01" value="'+Number(e.amount)+'" style="width:110px;text-align:right"></td><td class="num"><button class="lg-edit" data-txsave="'+e.id+'">Save</button> <button class="lg-del" data-txcancel="'+e.id+'">Cancel</button></td></tr>';
+      return '<tr><td>'+isoToDisp(e.txn_date)+'</td><td>'+esc(e.account||"\u2014")+'</td><td><span class="ts-dot" style="display:inline-block;margin-right:8px;background:'+col(e.source||"Other")+'"></span>'+esc(e.source||"Other")+'</td><td class="lg-notes">'+esc(e.notes||"")+'</td><td class="num">'+lgUSD(e.amount)+'</td><td class="num"><button class="lg-edit" data-txedit="'+e.id+'">Edit</button> <button class="lg-del" data-txdel="'+e.id+'">Delete</button></td></tr>'; }).join("");
+    try{ attachAllDP($("lgTxn")); }catch(_){} }
+  async function addTxn(){ const m=$("lg_t_msg"); const typ=($("lg_t_type").value||"").trim(), amt=parseFloat($("lg_t_amt").value);
+    if(!typ){ m.className="msg err"; m.textContent="Pick or type a type."; return; } if(!amt){ m.className="msg err"; m.textContent="Enter an amount."; return; }
+    const known=revTypes().find(t=>t.toLowerCase()===typ.toLowerCase()); const src=known||typ;
+    const rec={ kind:"income", source:src, txn_date:dispToIso($("lg_t_date").value)||today, account:($("lg_t_acct").value||"").trim()||null, notes:($("lg_t_notes").value||"").trim()||null, amount:Math.round(amt*100)/100, category:null, brand:null };
+    $("lg_t_add").disabled=true; m.className="msg info"; m.textContent="Saving\u2026"; const { error }=await sb.from("expenses").insert(rec); $("lg_t_add").disabled=false;
+    if(error){ m.className="msg err"; m.textContent=error.message; return; }
+    $("lg_t_amt").value=""; $("lg_t_notes").value=""; m.className="msg ok"; m.textContent=src+" added"+(known?".":" \u2014 new tab created under Revenue."); await fetchExpenses(); renderAll(); renderTxn(); $("lg_t_amt").focus(); }
+  function renderAll(){ renderTokStatus(); renderPeriods(); renderDash(); renderSessions(); renderLiveCard(); renderExpenses(); renderSettings(); if($("lgRevTabs")){ renderRevTabs(); renderPf(); renderCbSummary(); renderRevSrc(); if($("lg_ov_line")&&lgTab==="rev"&&revSrc==="overview") renderRevOv(); } if(lgTab==="txn") renderTxn(); }
   function shiftMonth(dir){ const p=curMonth.split("-"); const d=new Date(+p[0], (+p[1])-1+dir, 1); curMonth=d.getFullYear()+"-"+pad2n(d.getMonth()+1); renderDash(); renderExpenses(); }
 
   function periodList(earliest){ const out=[]; const t=new Date(); let y=t.getFullYear(), mo=t.getMonth(), half=(t.getDate()<=15?1:2); const floor=earliest||(y+"-"+pad2n(mo+1)+"-"+pad2n(t.getDate())); for(let k=0;k<400;k++){ const last=new Date(y,mo+1,0).getDate(), ml=MONTHS[mo].slice(0,3), mm=pad2n(mo+1); const p= half===2 ? {label:ml+" 16 – "+ml+" "+last+", "+y, start:y+"-"+mm+"-16", end:y+"-"+mm+"-"+pad2n(last)} : {label:ml+" 01 – "+ml+" 15, "+y, start:y+"-"+mm+"-01", end:y+"-"+mm+"-15"}; out.push(p); if(p.start<=floor) break; if(half===2){ half=1; } else { half=2; mo--; if(mo<0){ mo=11; y--; } } } return out; }
@@ -1569,10 +1636,10 @@
     const cashBySrc={}, giftBySrc={}; let cashInc=0, giftInc=0, untaxed=0; const cashDays={};
     tx.filter(e=>(e.kind||"expense")==="income").forEach(e=>{ const s=e.source||"Other", amt=Number(e.amount); if(NOTAX[s]) untaxed+=amt; if(NONCASH[s]){ giftBySrc[s]=(giftBySrc[s]||0)+amt; giftInc+=amt; } else { cashBySrc[s]=(cashBySrc[s]||0)+amt; cashInc+=amt; } cashDays[e.txn_date]=1; });
     const expCat={}; let expTot=0; tx.filter(e=>(e.kind||"expense")==="expense").forEach(e=>{ const c=e.category||"Uncategorized"; expCat[c]=(expCat[c]||0)+Number(e.amount); expTot+=Number(e.amount); });
-    const cashRev=tokRev+cashInc, totalRev=cashRev+giftInc, taxedRev=totalRev-untaxed-(NOTAX["Chaturbate"]?tokRev:0), taxes=taxedRev*cfg.tax_rate, netAfterTax=totalRev-taxes, profit=totalRev-expTot, taxW=Math.max(0,taxedRev-expTot)*cfg.tax_rate, taxSaved=taxes-taxW, netInc=profit-taxW;
+    const cashRev=cashInc, totalRev=cashRev+giftInc, taxedRev=totalRev-untaxed, taxes=taxedRev*cfg.tax_rate, netAfterTax=totalRev-taxes, profit=totalRev-expTot, taxW=Math.max(0,taxedRev-expTot)*cfg.tax_rate, taxSaved=taxes-taxW, netInc=profit-taxW;
     const workDays=Object.keys(sessDaysSet).length;
     const revDaysSet={}; Object.keys(sessDaysSet).forEach(d=>revDaysSet[d]=1); Object.keys(cashDays).forEach(d=>revDaysSet[d]=1);
-    return { tokens, tokRev, mins, workDays, revDays:Object.keys(revDaysSet).length, cashBySrc, giftBySrc, cashInc, giftInc, expCat, expTot, cashRev, totalRev, untaxed:untaxed+(NOTAX["Chaturbate"]?tokRev:0), taxedRev, taxes, netAfterTax, profit, taxW, taxSaved, netInc };
+    return { tokens, tokRev, mins, workDays, revDays:Object.keys(revDaysSet).length, cashBySrc, giftBySrc, cashInc, giftInc, expCat, expTot, cashRev, totalRev, untaxed, taxedRev, taxes, netAfterTax, profit, taxW, taxSaved, netInc };
   }
   function monthsBetween(ds,de){ const out=[]; let y=+ds.slice(0,4), m=+ds.slice(5,7); const ey=+de.slice(0,4), em=+de.slice(5,7); for(let g=0; g<600; g++){ out.push(y+"-"+pad2n(m)); if(y===ey&&m===em) break; m++; if(m>12){ m=1; y++; } } return out; }
   function monthWindow(ym,ds,de){ const y=+ym.slice(0,4), m=+ym.slice(5,7); const first=ym+"-01"; const last=ym+"-"+pad2n(new Date(y,m,0).getDate()); return [first<ds?ds:first, last>de?de:last]; }
@@ -1584,7 +1651,7 @@
       const list=sessions.filter(x=>x.session_date>=wsd&&x.session_date<=we).map(x=>({x,mn:Math.max(0,(new Date(sessEnd(x))-new Date(x.start_ts))/60000)})); const all=list.reduce((a,o)=>a+o.mn,0); if(all<=0) return;
       list.forEach(o=>{ if(o.x.session_date<ds||o.x.session_date>de) return; const p=per[o.x.id]||(per[o.x.id]={mins:o.mn,amt:0,tok:0}); p.amt+=amt*o.mn/all; p.tok+=tok*o.mn/all; }); });
     return per; }
-  function renderScStats(){ const el=$("lg_r_scstats"); if(!el) return; if(revSrc!=="StripChat"){ el.style.display="none"; return; }
+  function renderScStats(){ const el=$("lg_r_scstats"); if(!el) return; if(!camMode||revSrc!=="StripChat"){ el.style.display="none"; return; }
     const b=pfBounds(), per=scSessAlloc(b[0],b[1]), ks=Object.keys(per), cnt=ks.length; if(!cnt){ el.style.display="none"; return; } el.style.display="";
     let tM=0,tR=0,tT=0; ks.forEach(k=>{ tM+=per[k].mins; tR+=per[k].amt; tT+=per[k].tok; }); const tX=tR*cfg.tax_rate, tN=tR-tX, hrs=tM/60, a=v=>v/cnt;
     const cell=(v,l,c,num)=>"<div class='lg-scs"+(num?" num":"")+"'><span class='lg-statv"+(c?(" "+c):"")+"'>"+v+"</span><span class='lg-statl'>"+l+"</span></div>";
@@ -1595,7 +1662,7 @@
       if(all<=0){ if(we>=ds&&we<=de) tot+=amt; return; }
       for(const d in byDay){ if(d>=ds&&d<=de) tot+=amt*byDay[d]/all; } });
     return tot; }
-  function renderTaxSplit(M){ const el=$("lg_d_taxsplit"); if(!el) return; const amt={}; if(M.tokRev>0) amt["Chaturbate"]=M.tokRev; Object.keys(M.cashBySrc).forEach(k=>amt[k]=(amt[k]||0)+M.cashBySrc[k]); Object.keys(M.giftBySrc).forEach(k=>amt[k]=(amt[k]||0)+M.giftBySrc[k]);
+  function renderTaxSplit(M){ const el=$("lg_d_taxsplit"); if(!el) return; const amt={}; Object.keys(M.cashBySrc).forEach(k=>amt[k]=(amt[k]||0)+M.cashBySrc[k]); Object.keys(M.giftBySrc).forEach(k=>amt[k]=(amt[k]||0)+M.giftBySrc[k]);
     const keys=Object.keys(amt).sort((a,b)=>amt[b]-amt[a]); let tT=0,tN=0; const r=cfg.tax_rate, col=k=>(typeof OVCOLORS!=="undefined"&&OVCOLORS[k])||"#8793AE";
     let h='<div class="ts-rows">'; keys.forEach(k=>{ const off=!!NOTAX[k], v=amt[k]; if(off) tN+=v; else tT+=v; h+='<div class="ts-row'+(off?' off':'')+'"><span class="ts-dot" style="background:'+col(k)+'"></span><span class="ts-name">'+esc(k)+'</span><span class="ts-amt">'+lgUSD(v)+'</span><button type="button" class="ts-sw'+(off?'':' on')+'" data-tsk="'+esc(k)+'"><span></span></button><span class="ts-lbl">'+(off?'Not taxed':'Taxed')+'</span><span class="ts-tax">'+(off?'\u2014':lgUSD(v*r))+'</span></div>'; });
     if(!keys.length) h+='<div class="lg-muted">No revenue in this range</div>';
@@ -1607,7 +1674,7 @@
     const pb=pfBounds(), ds=pb[0], de=pb[1];
     const yms=monthsBetween(ds,de), multi=yms.length>1;
     const M=calcMetrics(ds,de);
-    $("lg_d_kpis").innerHTML=kpi("Revenue",lgUSD(M.totalRev),multi?pfRangeLabel():"","grad")+kpi("Tokens",lgN(M.tokens),"Chaturbate")+kpi("Taxes after write-offs",lgUSD(M.taxW),lgUSD(M.taxes)+" before write-offs","warn")+kpi("Net",lgUSD(M.netInc),"after write-offs & taxes","mint")+kpi("Write-offs",lgUSD(M.expTot),"saves "+lgUSD(M.taxSaved)+" in tax");
+    $("lg_d_kpis").innerHTML=kpi("Revenue",lgUSD(M.totalRev),multi?pfRangeLabel():"","grad")+kpi("Taxes after write-offs",lgUSD(M.taxW),lgUSD(M.taxes)+" before write-offs","warn")+kpi("Net",lgUSD(M.netInc),"after write-offs & taxes","mint")+kpi("Write-offs",lgUSD(M.expTot),"saves "+lgUSD(M.taxSaved)+" in tax");
     renderTaxSplit(M);
     { const hrs=M.mins/60, endD=de<today?de:today, span=Math.max(1,Math.round((new Date(endD+"T00:00:00")-new Date(ds+"T00:00:00"))/86400000)+1), pctD=Math.round(M.workDays/span*100);
       $("lg_d_avg").innerHTML=kpi("Days worked",String(M.workDays),"of "+span+" days \u00b7 "+pctD+"%","grad")
@@ -1627,7 +1694,6 @@
 
     let head='<tr><th></th>'+cols.map(c=>'<th>'+c.label+'</th>').join("")+(multi?'<th class="pnl-tot">Total</th>':"")+'</tr>';
     let body=secRow("Revenue");
-    body+=row("Chaturbate (tokens)",m=>lgUSD(m.tokRev));
     cashSrcs.forEach(s=>{ body+=row(esc(s),m=>lgUSD(m.cashBySrc[s]||0)); });
     if(anyGift) body+=row("Cash revenue",m=>lgUSD(m.cashRev),"pnl-trmini");
     giftSrcs.forEach(s=>{ body+=row(esc(s)+' <span class="lg-muted">(non-cash, FMV)</span>',m=>lgUSD(m.giftBySrc[s]||0)); });
@@ -2050,7 +2116,7 @@
   function renderRevOv(){
     if(!$("lg_ov_line")) return;
     const bySrcDay={};
-    dailyTok.forEach(r=>{ const v=Number(r.tokens||0)*cfg.token_rate; if(v>0){ (bySrcDay["Chaturbate"]=bySrcDay["Chaturbate"]||{}); bySrcDay["Chaturbate"][r.d]=(bySrcDay["Chaturbate"][r.d]||0)+v; } });
+    { const sel=$("lg_ov_type"); if(sel){ const types=revTypes(); const h='<option value="all">All sources</option>'+types.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join(""); if(sel._h!==h){ const v=sel.value; sel.innerHTML=h; sel._h=h; sel.value=types.indexOf(v)>=0?v:"all"; ovType=sel.value; } } }
     expenses.filter(e=>(e.kind||"expense")==="income").forEach(e=>{ const s=e.source||"Other"; (bySrcDay[s]=bySrcDay[s]||{}); bySrcDay[s][e.txn_date]=(bySrcDay[s][e.txn_date]||0)+Number(e.amount); });
     let allDates=[]; Object.keys(bySrcDay).forEach(s=>allDates.push.apply(allDates,Object.keys(bySrcDay[s])));
     const allStart=allDates.length?allDates.sort()[0]:today;
@@ -2203,6 +2269,7 @@
   }
   let sessTokDetail={}, sheetId=null, sheetMode="pulse", sheetRes="auto";
   let txnKind="expense", txnSort={col:"date",dir:"desc"}, sessSort=null, editingTxn=null, cats={expense:[],income:[]}, sessView="sessions", statMode="avg", tipBucket="all", tipRows=[], tipBusy=false, tipErr=null, tipKey=null, tipSeq=0, tipMore=0, tipSum=null;
+  let camMode=false, camSub="chaturbate", editingTxn2=null, txnQ="", txnType="all";
   let revSrc="overview", revSort={col:"date",dir:"desc"}, editingRev=null, ovType="all", ovRange={preset:"all",start:null,end:null}, revRange={preset:"all",start:null,end:null}, ovSegs=[], ovChart=null, pf={gran:"monthly",startKey:null,endKey:null,followLatest:true};
   // When the day/month rolls over with the page open, move "today" forward and refresh — no hard reload needed.
   function lgDayCheck(){ const t=localYmd(); if(t===today) return; today=t; try{ renderPf(); renderAll(); }catch(e){} try{ bgRefresh(); }catch(e){} }
@@ -2390,6 +2457,17 @@
     $("lgTipBody").addEventListener("click",e=>{ if(!e.target.closest("#tipMoreBtn")) return; tipMore=(tipMore||tipDefMore())+tipStep(); fetchTippers(); });
     $("lg_s_table").addEventListener("click",e=>{ const th=e.target.closest("th[data-ssort]"); if(!th) return; const col=th.getAttribute("data-ssort"); if(sessSort&&sessSort.col===col){ sessSort.dir=sessSort.dir==="asc"?"desc":"asc"; } else { sessSort={col,dir:"desc"}; } renderSessions(); });
     $("lgRevTabs").addEventListener("click",e=>{ const b=e.target.closest("[data-rev]"); if(b) revShow(b.getAttribute("data-rev")); });
+    $("lgCamTabs").addEventListener("click",e=>{ const b=e.target.closest("[data-cam]"); if(b) camShow(b.getAttribute("data-cam")); });
+    if($("navCam")){ $("navCam").style.display=""; $("navCam").addEventListener("click",e=>{ e.preventDefault(); camShow(camSub); }); }
+    $("lg_t_add").addEventListener("click",addTxn);
+    ["lg_t_amt","lg_t_notes"].forEach(id=>$(id).addEventListener("keydown",e=>{ if(e.key==="Enter") addTxn(); }));
+    $("lg_t_q").addEventListener("input",()=>{ txnQ=$("lg_t_q").value.trim().toLowerCase(); renderTxn(); });
+    $("lg_t_ftype").addEventListener("change",()=>{ txnType=$("lg_t_ftype").value; renderTxn(); });
+    $("lg_t_body").addEventListener("click",async e=>{ const ed=e.target.closest("[data-txedit]"), sv=e.target.closest("[data-txsave]"), cn=e.target.closest("[data-txcancel]"), dl=e.target.closest("[data-txdel]");
+      if(ed){ editingTxn2=ed.getAttribute("data-txedit"); renderTxn(); }
+      else if(cn){ editingTxn2=null; renderTxn(); }
+      else if(dl){ delLg("expenses",dl.getAttribute("data-txdel"),async()=>{ editingTxn2=null; await fetchExpenses(); renderAll(); renderTxn(); }); }
+      else if(sv){ const id=sv.getAttribute("data-txsave"); const typ=($("etx2_type_"+id).value||"").trim(); const rec={ txn_date:dispToIso($("etx2_date_"+id).value)||today, account:($("etx2_acct_"+id).value||"").trim()||null, source:typ||"Other", notes:($("etx2_notes_"+id).value||"").trim()||null, amount:parseFloat($("etx2_amt_"+id).value)||0 }; const { error }=await sb.from("expenses").update(rec).eq("id",id); if(error){ alert(error.message); return; } editingTxn2=null; await fetchExpenses(); renderAll(); renderTxn(); } });
     $("lg_ov_type").addEventListener("change",()=>{ ovType=$("lg_ov_type").value; renderRevOv(); });
     $("lg_ov_gran").addEventListener("change",()=>{ ovGran=$("lg_ov_gran").value; try{ localStorage.setItem("lgOvGran",ovGran); }catch(_){} renderRevOv(); });
     (function(){ const box=$("lg_ov_donut"); if(!box) return;
@@ -3185,7 +3263,7 @@
   $("payBtn").addEventListener("click",pay);
   $("payCancel").addEventListener("click",closePay);
   $("overlay").addEventListener("click",e=>{ if(e.target===$("overlay")) closePay(); });
-  $("navPrimary").addEventListener("click",e=>{ e.preventDefault(); if(me&&me.role==="admin"){ adminShow("dash"); loadAdmin(); } else if(me&&me.role==="special"){ ledgerShow(lgTab); } document.body.classList.remove("nav-open"); });
+  $("navPrimary").addEventListener("click",e=>{ e.preventDefault(); if(me&&me.role==="admin"){ adminShow("dash"); loadAdmin(); } else if(me&&me.role==="special"){ ledgerShow(lgTab==="cam"?"dash":lgTab); } document.body.classList.remove("nav-open"); });
   $("hamb").addEventListener("click",()=>document.body.classList.toggle("nav-open"));
   $("scrim").addEventListener("click",()=>document.body.classList.remove("nav-open"));
   // --- self-service password: forgot / reset / change ---
