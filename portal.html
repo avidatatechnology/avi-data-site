@@ -854,6 +854,9 @@
   .pnl-heat button:hover{color:var(--text)}
   .pnl-heat button.on{background:rgba(110,139,255,.16);color:var(--brand-2)}
   #lg_d_pnl td[data-pcol]{transition:background .2s}
+  #lg_d_pnl.heat-on tr.pnl-grp.open th,#lg_d_pnl.heat-on tr.pnl-grp.open td{background:transparent;font-weight:500;color:var(--muted)}
+  #lg_d_pnl.heat-on tr.pnl-grp.open th .pnl-name{color:var(--text)}
+  #lg_d_pnl.heat-on td.pnl-scol{background:transparent}
   .pnl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
   .pnl-head .ch{margin:0}
   .pnl-tools{display:flex;gap:6px}
@@ -1833,11 +1836,11 @@
       if(open) ks.forEach(k=>{ h+=item(k,true); }); });
     return h; }
   let LASTM=null, PSM=null, PSORT="tot";
-  function pnlHeat(){ const mode=PNLC.__heat||"off"; document.querySelectorAll("#pnlHeat [data-pheat]").forEach(b=>b.classList.toggle("on",b.getAttribute("data-pheat")===mode)); if(mode==="off") return;
+  function pnlHeat(){ const mode=PNLC.__heat||"off"; document.querySelectorAll("#pnlHeat [data-pheat]").forEach(b=>b.classList.toggle("on",b.getAttribute("data-pheat")===mode)); const host=$("lg_d_pnl"); if(host) host.classList.toggle("heat-on",mode!=="off"); if(mode==="off") return;
     const num=td=>{ const t=td.textContent.replace(/[^0-9.\-]/g,""); const v=parseFloat(t); return isFinite(v)?Math.abs(v):0; };
     let sec="", top=-1, grp=-1, itm=-1; const items=[];
     document.querySelectorAll("#lg_d_pnl tbody tr").forEach((tr,i)=>{ const ps=tr.getAttribute("data-psec"); if(ps){ sec=ps; return; } if(!sec) return;
-      let tier=null; if(tr.matches(".pnl-grp")){ tier=sec+"|t"; grp=i; itm=i; } else if(tr.matches(".pnl-item.pnl-child")){ tier=sec+"|c"+grp; itm=i; } else if(tr.matches(".pnl-item")){ tier=sec+"|t"; itm=i; grp=-1; } else if(tr.matches(".pnl-det")){ tier=sec+"|d"+itm; } else { if(!tr.matches(".pnl-trsub,.pnl-trmini")) {} return; }
+      let tier=null; if(tr.matches(".pnl-grp")){ tier=sec+"|t"; grp=i; itm=i; } else if(tr.matches(".pnl-item")){ tier=sec+"|t"; itm=i; } else if(tr.matches(".pnl-det")){ tier=sec+"|d"+itm; } else { if(!tr.matches(".pnl-trsub,.pnl-trmini")) {} return; }
       if(tr.matches(".pnl-grp.open")) return;
       tr.querySelectorAll("td[data-pcol]").forEach(td=>{ const c=td.getAttribute("data-pcol"); if(c==="tot") return; items.push({td,sec,tier,row:i,col:c,v:num(td)}); }); });
     const mx={}; items.forEach(o=>{ const k=mode==="row"?"r"+o.row:o.tier+"|"+o.col; mx[k]=Math.max(mx[k]||0,o.v); o.k=k; });
