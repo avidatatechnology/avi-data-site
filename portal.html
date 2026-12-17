@@ -803,7 +803,7 @@
   .pnl-renin{background:rgba(255,255,255,.06);border:1px solid rgba(110,139,255,.5);border-radius:7px;color:var(--text);font:600 13.5px var(--fb);padding:3px 8px;width:170px;outline:none}
   .pnl-hint{font-size:11.5px;color:var(--muted-2);align-self:center;margin-left:4px}
   .ptm-ov{position:fixed;inset:0;z-index:9000;background:rgba(5,7,14,.72);backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px}
-  .ptm{width:min(720px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:#11141f;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .ptm{width:min(600px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:#11141f;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
   .ptm-hd{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 24px 14px}
   .ptm-t{font:600 18px var(--fb);color:var(--text)}
   .ptm-s{font-size:12.5px;color:var(--muted);margin-top:4px}
@@ -814,16 +814,21 @@
   .ptm-sum span{display:block;font-family:var(--fm);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2)}
   .ptm-sum b{font:600 16px var(--fb);color:var(--text)}
   .ptm-red{color:#ff7a8a!important}
-  .ptm-body{overflow:auto;padding:0 24px 8px}
-  .ptm-grp{margin-bottom:14px}
-  .ptm-gh{display:flex;justify-content:space-between;align-items:center;font-family:var(--fm);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-2);padding:6px 2px;border-bottom:1px solid var(--line)}
-  .ptm-row{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line-soft,rgba(255,255,255,.05));cursor:pointer;font-size:14px}
+  .ptm-body{overflow:auto;overscroll-behavior:contain;padding:0 24px 8px}
+  html.ptm-lock,html.ptm-lock body{overflow:hidden!important}
+  .ptm-ov{overscroll-behavior:contain}
+  .ptm-grp{margin-bottom:16px}
+  .ptm-gh{display:flex;justify-content:space-between;align-items:center;font-family:var(--fm);font-size:10px;letter-spacing:.14em;margin-top:4px;text-transform:uppercase;color:var(--brand-2);padding:6px 2px;border-bottom:1px solid var(--line)}
+  .ptm label.ptm-row,.ptm-row{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;padding:8px 2px;margin:0;border-bottom:1px solid var(--line-soft,rgba(255,255,255,.05));cursor:pointer;font:400 13.5px var(--fb);letter-spacing:0;text-transform:none;color:var(--text)}
+  .ptm-row .ptm-n{font:500 13.5px var(--fb);letter-spacing:0;text-transform:none}
+  .ptm-row .ptm-a{font:400 13px var(--fb);letter-spacing:0;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ptm-row:hover{background:rgba(255,255,255,.025)}
   .ptm-row.off .ptm-n,.ptm-row.off .ptm-a{opacity:.45}
   .ptm-a{color:var(--muted);font-variant-numeric:tabular-nums}
-  .ptm .pnl-sw{width:34px;height:19px}
-  .ptm .pnl-sw span{width:13px;height:13px;top:2px;left:2px}
-  .ptm .pnl-sw.on span{transform:translateX(15px)}
-  .ptm .pnl-sw.mix span{transform:translateX(7.5px)}
+  .ptm .pnl-sw{width:30px;height:17px}
+  .ptm .pnl-sw span{width:11px;height:11px;top:2px;left:2px}
+  .ptm .pnl-sw.on span{transform:translateX(13px)}
+  .ptm .pnl-sw.mix span{transform:translateX(6.5px)}
   .ptm-ft{font-size:11.5px;color:var(--muted-2);padding:12px 24px 18px;border-top:1px solid var(--line)}
   .pnl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
   .pnl-head .ch{margin:0}
@@ -833,6 +838,7 @@
   .pnl-tbtn-main{color:var(--brand-2);border-color:rgba(110,139,255,.35);background:rgba(110,139,255,.1)}
   .pnl-lbl{display:inline-flex;align-items:center;gap:9px}
   .pnl-child th[scope=row]{padding-left:34px}
+  .pnl-car-x{visibility:hidden}
   .pnl-child th[scope=row] .pnl-name{color:var(--muted)}
   .pnl-name.nt{opacity:.6}
   .pnl-grp{cursor:pointer}
@@ -1451,7 +1457,7 @@
   function applyCfg(data){ cfg={token_rate:+data.token_rate, tax_rate:+data.tax_rate, goal_revenue:+data.goal_revenue, goal_tokens:+data.goal_tokens, goal_revenue_daily:(data.goal_revenue_daily!=null?+data.goal_revenue_daily:0), goal_workdays:(data.goal_workdays!=null?+data.goal_workdays:20), sc_token_rate:(data.sc_token_rate!=null?+data.sc_token_rate:0.05)}; if(data.pnl_groups&&typeof data.pnl_groups==="object") PNLG=data.pnl_groups; if(data.pnl_collapsed&&typeof data.pnl_collapsed==="object") PNLC=data.pnl_collapsed; if(data.notax&&typeof data.notax==="object") NOTAX=data.notax; try{ localStorage.setItem("lgNoTax",JSON.stringify(NOTAX)); localStorage.setItem("lgPnlGroups",JSON.stringify(PNLG)); localStorage.setItem("lgPnlCollapsed",JSON.stringify(PNLC)); }catch(_){} }
   async function fetchCfg(){ const { data }=await sb.from("ledger_config").select("*").maybeSingle(); if(data) applyCfg(data); else { await sb.from("ledger_config").insert({}); } }
   async function fetchSessions(){ const { data }=await sb.from("work_sessions").select("*").order("start_ts",{ascending:false}); sessions=data||[]; }
-  async function fetchExpenses(){ const { data }=await sb.from("expenses").select("*").order("txn_date",{ascending:false}); expenses=data||[]; }
+  async function fetchExpenses(){ const all=[]; for(let from=0;;from+=1000){ const { data, error }=await sb.from("expenses").select("*").order("txn_date",{ascending:false}).order("id",{ascending:false}).range(from,from+999); if(error) break; all.push(...(data||[])); if(!data||data.length<1000) break; } expenses=all; }
   async function fetchCats(){ try{ const { data }=await sb.from("ledger_categories").select("kind,name"); cats={expense:[],income:[]}; (data||[]).forEach(r=>{ (cats[r.kind]=cats[r.kind]||[]).push(r.name); }); (cats.expense||[]).sort(); (cats.income||[]).sort(); }catch(e){ cats={expense:[],income:[]}; } }
   // PostgREST caps any single response at 1,000 rows. ledger_offsession_events
   // returns one row per tip, so a heavy day silently loses everything past the
@@ -1784,7 +1790,7 @@
     const INC=kind==="income";
     LASTM=M; const sw=(k)=>'';  const _sw0=(k)=>INC?'<button type="button" class="pnl-sw'+(NOTAX[k]?'':' on')+'" data-tsk="'+esc(k)+'" title="'+(NOTAX[k]?'Not taxed \u2014 click to tax':'Taxed \u2014 click to stop taxing')+'"><span></span></button>':'';
     const grip='<span class="pnl-grip" title="Drag onto another row to group">\u22EE\u22EE</span>';
-    const item=(k,child)=>'<tr class="pnl-item'+(child?' pnl-child':'')+'" draggable="true" data-pk="'+esc(kind+"|"+k)+'"><th scope="row"><span class="pnl-lbl">'+grip+sw(k)+'<span class="pnl-name'+(INC&&NOTAX[k]?' nt':'')+'">'+esc(k)+'</span>'+(child?'<button type="button" class="pnl-ico pnl-ungrp" data-pungrp="'+esc(kind+"|"+k)+'" title="Remove from group">\u2197</button>':'')+'</span></th>'+cells(m=>zu(val(m,k)))+'</tr>';
+    const item=(k,child)=>'<tr class="pnl-item'+(child?' pnl-child':'')+'" draggable="true" data-pk="'+esc(kind+"|"+k)+'"><th scope="row"><span class="pnl-lbl">'+grip+sw(k)+'<span class="pnl-car pnl-car-x"></span><span class="pnl-name'+(INC&&NOTAX[k]?' nt':'')+'">'+esc(k)+'</span>'+(child?'<button type="button" class="pnl-ico pnl-ungrp" data-pungrp="'+esc(kind+"|"+k)+'" title="Remove from group">\u2197</button>':'')+'</span></th>'+cells(m=>zu(val(m,k)))+'</tr>';
     let h=''; order.forEach(o=>{ if(o.k){ h+=item(o.k,false); return; } const ks=groups[o.g], key=kind+"|"+o.g, open=!PNLC[key];
       const allTaxed=ks.every(k=>!NOTAX[k]), anyTaxed=ks.some(k=>!NOTAX[k]);
       const gsw=''; const _g0=INC?'<button type="button" class="pnl-sw'+(allTaxed?' on':anyTaxed?' mix':'')+'" data-tsg="'+esc(o.g)+'" title="Tax all / none in this group"><span></span></button>':'';
@@ -1792,8 +1798,8 @@
       if(open) ks.forEach(k=>{ h+=item(k,true); }); });
     return h; }
   let LASTM=null;
-  function taxModal(open){ let ov=$("pnlTaxModal"); if(open===false){ if(ov) ov.remove(); return; }
-    if(!ov){ ov=document.createElement("div"); ov.id="pnlTaxModal"; ov.className="ptm-ov"; document.body.appendChild(ov); }
+  function taxModal(open){ let ov=$("pnlTaxModal"); if(open===false){ if(ov) ov.remove(); document.documentElement.classList.remove("ptm-lock"); return; }
+    if(!ov){ ov=document.createElement("div"); ov.id="pnlTaxModal"; ov.className="ptm-ov"; document.body.appendChild(ov); document.documentElement.classList.add("ptm-lock"); ov.addEventListener("wheel",ev=>{ const b=ev.target.closest&&ev.target.closest(".ptm-body"); if(!b){ ev.preventDefault(); return; } const up=ev.deltaY<0; if((up&&b.scrollTop<=0)||(!up&&b.scrollTop+b.clientHeight>=b.scrollHeight-1)) ev.preventDefault(); },{passive:false}); ov.addEventListener("touchmove",ev=>{ if(!(ev.target.closest&&ev.target.closest(".ptm-body"))) ev.preventDefault(); },{passive:false}); }
     const M=LASTM||{cashBySrc:{}}; const amt=k=>(M.cashBySrc&&M.cashBySrc[k])||0;
     const keys=[...new Set(revTypes().concat(Object.keys(M.cashBySrc||{})))].sort((a,b)=>amt(b)-amt(a));
     const G=PNLG.income||{}; const groups={}, order=[]; keys.forEach(k=>{ const g=G[k]||""; if(!groups[g]){ groups[g]=[]; order.push(g); } groups[g].push(k); });
@@ -3473,22 +3479,22 @@
 <script>
 /* Glass combobox: inputs with data-combo="<datalist id>" get an app-styled dropdown (pick or type new). */
 (function(){
-  let menu=null, inp=null, idx=-1;
+  let menu=null, inp=null, idx=-1, typed=false;
   const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
   function opts(i){ const dl=document.getElementById(i.getAttribute("data-combo")); return dl?[...dl.querySelectorAll("option")].map(o=>o.value).filter(Boolean):[]; }
   function close(){ if(menu){ menu.remove(); menu=null; } inp=null; idx=-1; }
   function place(){ if(!menu||!inp) return; const r=inp.getBoundingClientRect(); menu.style.left=r.left+"px"; menu.style.width=r.width+"px"; const below=window.innerHeight-r.bottom; if(below<220&&r.top>below){ menu.style.top=""; menu.style.bottom=(window.innerHeight-r.top+6)+"px"; } else { menu.style.bottom=""; menu.style.top=(r.bottom+6)+"px"; } }
-  function render(){ if(!inp) return; const q=inp.value.trim().toLowerCase(); const all=opts(inp); const list=q?all.filter(v=>v.toLowerCase().indexOf(q)>=0):all; const exact=all.some(v=>v.toLowerCase()===q);
+  function render(){ if(!inp) return; const cur=inp.value.trim().toLowerCase(); const q=typed?cur:""; const all=opts(inp); const list=q?all.filter(v=>v.toLowerCase().indexOf(q)>=0):all; const exact=all.some(v=>v.toLowerCase()===q);
     if(!menu){ menu=document.createElement("div"); menu.className="gs-menu cb-menu"; document.body.appendChild(menu); menu.addEventListener("mousedown",e=>{ e.preventDefault(); const b=e.target.closest(".gs-opt"); if(b) pick(b.getAttribute("data-v")); }); }
-    let h=list.map((v,k)=>{ const i=q?v.toLowerCase().indexOf(q):-1; const lbl=i>=0?esc(v.slice(0,i))+"<mark>"+esc(v.slice(i,i+q.length))+"</mark>"+esc(v.slice(i+q.length)):esc(v); return '<button type="button" class="gs-opt'+(k===idx?' on':'')+'" data-v="'+esc(v)+'">'+lbl+'</button>'; }).join("");
+    let h=list.map((v,k)=>{ const i=q?v.toLowerCase().indexOf(q):-1; const lbl=i>=0?esc(v.slice(0,i))+"<mark>"+esc(v.slice(i,i+q.length))+"</mark>"+esc(v.slice(i+q.length)):esc(v); return '<button type="button" class="gs-opt'+(k===idx||(idx<0&&!typed&&v.toLowerCase()===cur)?' on':'')+'" data-v="'+esc(v)+'">'+lbl+'</button>'; }).join("");
     if(q&&!exact) h+='<button type="button" class="gs-opt cb-new'+(idx===list.length?' on':'')+'" data-v="'+esc(inp.value.trim())+'">+ Add "'+esc(inp.value.trim())+'"</button>';
     if(!h){ if(menu){ menu.remove(); menu=null; } return; } menu.innerHTML=h; menu._n=list.length+(q&&!exact?1:0); place(); const on=menu.querySelector(".gs-opt.on"); if(on) on.scrollIntoView({block:"nearest"}); }
   function pick(v){ if(!inp) return; const i=inp; i.value=v; i.dispatchEvent(new Event("change",{bubbles:true})); close(); }
-  document.addEventListener("focusin",e=>{ const t=e.target; if(t.matches&&t.matches("input[data-combo]")){ if(inp!==t){ close(); inp=t; } idx=-1; render(); } });
-  document.addEventListener("input",e=>{ const t=e.target; if(t.matches&&t.matches("input[data-combo]")){ inp=t; idx=-1; render(); } });
-  document.addEventListener("mousedown",e=>{ const t=e.target; if(t.matches&&t.matches("input[data-combo]")&&document.activeElement===t&&!menu){ inp=t; render(); } });
+  document.addEventListener("focusin",e=>{ const t=e.target; if(t.matches&&t.matches("input[data-combo]")){ if(inp!==t){ close(); inp=t; } typed=false; idx=-1; render(); } });
+  document.addEventListener("input",e=>{ const t=e.target; if(t.matches&&t.matches("input[data-combo]")){ inp=t; typed=true; idx=-1; render(); } });
+  document.addEventListener("mousedown",e=>{ const t=e.target; if(t.matches&&t.matches("input[data-combo]")&&document.activeElement===t&&!menu){ inp=t; typed=false; render(); } });
   document.addEventListener("focusout",e=>{ if(e.target===inp) setTimeout(()=>{ if(inp&&document.activeElement!==inp) close(); },0); });
-  document.addEventListener("keydown",e=>{ if(e.target!==inp) return; if(!menu){ if(e.key==="ArrowDown") render(); return; } const n=menu._n||0;
+  document.addEventListener("keydown",e=>{ if(e.target!==inp) return; if(!menu){ if(e.key==="ArrowDown"){ typed=false; render(); } return; } const n=menu._n||0;
     if(e.key==="ArrowDown"){ e.preventDefault(); idx=Math.min(n-1,idx+1); render(); }
     else if(e.key==="ArrowUp"){ e.preventDefault(); idx=Math.max(0,idx-1); render(); }
     else if(e.key==="Enter"&&idx>=0){ e.preventDefault(); e.stopPropagation(); const b=menu.querySelectorAll(".gs-opt")[idx]; if(b) pick(b.getAttribute("data-v")); }
