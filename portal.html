@@ -1108,7 +1108,7 @@
   <!-- SPECIAL: private ledger (role: special) -->
   <div id="specialView" style="display:none">
     <div class="head" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
-      <div><div class="eyebrow">Private · owner only</div><h1 id="lgTitle">Ledger</h1></div>
+      <div><div class="eyebrow">Private · owner only</div><h1 id="lgTitle">Finances</h1></div>
       <div class="lg-tabs" id="lgTabs">
         <button class="lg-tab active" data-lg="dash">Dashboard</button>
         <button class="lg-tab" data-lg="txn">Transactions</button>
@@ -1181,7 +1181,7 @@
         <div class="lg-cardhd" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span id="lg_ov_title">Revenue by day</span><label class="lg-ovgranl">Bars <select id="lg_ov_gran" class="lg-ovsel"><option value="day">Daily</option><option value="week">Weekly</option><option value="month">Monthly</option><option value="year">Yearly</option></select></label></div>
         <div id="lg_ov_line"></div>
       </div>
-      <div class="card"><div class="ch">Revenue by source</div><div id="lg_ov_donut"></div></div>
+      <div class="card"><div class="ch" id="lg_ov_dtitle">Revenue by source</div><div id="lg_ov_donut"></div></div>
       </div>
     </div>
 
@@ -1420,7 +1420,7 @@
     try{ const { data }=await sb.from("profiles").select("role,company_name,client_id").eq("id",session.user.id).maybeSingle(); if(data){ role=data.role||"client"; if(data.company_name) name=data.company_name; me_client_id=data.client_id||session.user.id; } }catch(e){}
     me={ id:session.user.id, email:session.user.email, role, name, clientId:(typeof me_client_id!=="undefined"&&me_client_id)?me_client_id:session.user.id };
     $("who").textContent=name;
-    if(role==="special"){ $("navPrimaryLabel").textContent="Ledger"; show($("adminView"),false); show($("clientView"),false); show($("clientPage"),false); show($("projectPage"),false); show($("specialView"),true); me.ledgerUid=me.id; (async()=>{ try{ const r=await sb.rpc("ledger_uid"); if(r&&r.data) me.ledgerUid=r.data; }catch(_){} loadSpecial(); })(); }
+    if(role==="special"){ $("navPrimaryLabel").textContent="Finances"; show($("adminView"),false); show($("clientView"),false); show($("clientPage"),false); show($("projectPage"),false); show($("specialView"),true); me.ledgerUid=me.id; (async()=>{ try{ const r=await sb.rpc("ledger_uid"); if(r&&r.data) me.ledgerUid=r.data; }catch(_){} loadSpecial(); })(); }
     else if(role==="admin"){ $("navPrimaryLabel").textContent="Dashboard"; show($("specialView"),false); show($("clientView"),false); adminShow("dash"); loadAdmin(); }
     else { $("navPrimaryLabel").textContent="My account"; show($("adminView"),false); show($("specialView"),false); show($("clientPage"),false); show($("projectPage"),false); show($("clientView"),true); $("greeting").textContent="Welcome, "+name; loadClient(); }
   }
@@ -1444,23 +1444,26 @@
   function to12(hhmm){ if(!hhmm) return ""; const p=hhmm.split(":"); let H=+p[0]; const M=+p[1]; const ap=H>=12?"PM":"AM"; H=H%12||12; return H+":"+pad2n(M)+" "+ap; }
 
   function ledgerShow(which){ camMode=(which==="cam"); lgTab=which; const cam=camMode, rev=which==="rev";
-    if(cam) revSrc=(camSub==="StripChat")?"SC":"chaturbate"; else if(revSrc==="chaturbate") revSrc="CB";
-    document.body.classList.toggle("lg-cam",cam); if($("lgTitle")) $("lgTitle").textContent=cam?"Cam Performance":"Ledger"; show($("lgTabs"),!cam);
+    if(cam) revSrc=(camSub==="StripChat")?"SC":"chaturbate"; else revSrc="overview";
+    const exp=which==="exp", nk=exp?"expense":"income"; if(ovKind!==nk){ ovKind=nk; ovType="all"; }
+    document.body.classList.toggle("lg-cam",cam); if($("lgTitle")) $("lgTitle").textContent=cam?"Cam Performance":"Finances"; show($("lgTabs"),!cam);
     if(which==="dash"||cam) renderDash();
     show($("lgDash"),which==="dash"); show($("lgTxn"),which==="txn"); show($("lgRevTabs"),rev); show($("lgCamTabs"),cam); show($("lgCamWork"),cam);
-    show($("lgRevOv"),rev&&revSrc==="overview"); show($("lgSess"),cam&&revSrc==="chaturbate"); show($("lgRevSrc"),(cam&&revSrc==="SC")||(rev&&revSrc!=="overview"));
-    show($("lgExp"),which==="exp"); show($("lgSet"),which==="set");
+    show($("lgRevOv"),(rev&&revSrc==="overview")||exp); show($("lgRevSubtabs"),false); show($("lgSess"),cam&&revSrc==="chaturbate"); show($("lgRevSrc"),(cam&&revSrc==="SC")||(rev&&revSrc!=="overview"));
+    show($("lgExp"),false); show($("lgSet"),which==="set");
     document.querySelectorAll(".lg-tab").forEach(b=>b.classList.toggle("active",b.getAttribute("data-lg")===which));
     if($("navPrimary")) $("navPrimary").classList.toggle("active",!cam); if($("navCam")) $("navCam").classList.toggle("active",cam);
     document.querySelectorAll("[data-cam]").forEach(b=>b.classList.toggle("on",b.getAttribute("data-cam")===camSub));
     if(cam){ renderPf(); if(revSrc==="chaturbate"){ renderLiveCard(); renderCbSummary(); renderSessions(); } else renderRevSrc(); }
     else if(rev){ renderRevTabs(); renderPf(); if(revSrc==="overview") renderRevOv(); else renderRevSrc(); }
     if(which==="txn") renderTxn();
+    if(exp){ renderPf(); renderRevOv(); }
     window.scrollTo(0,0); document.body.classList.remove("nav-open"); }
   function camShow(sub){ camSub=sub; ledgerShow("cam"); }
   const BASE_TYPES=["CB","SC","Venmo","CashApp","Zelle","FN","Apple Pay","TH"];
   const TYPE_PALETTE=["#F5C04A","#7BD88F","#E879F9","#60A5FA","#F97316","#2DD4BF","#A3E635","#FB7185","#38BDF8","#FACC15"];
   function revTypes(){ const seen={}, out=[]; BASE_TYPES.forEach(t=>{ seen[t]=1; out.push(t); }); const extra={}; expenses.forEach(e=>{ if((e.kind||"expense")==="income"&&e.source&&!seen[e.source]) extra[e.source]=1; }); Object.keys(extra).sort((a,b)=>a.localeCompare(b)).forEach(t=>out.push(t)); let k=0; out.forEach(t=>{ if(typeof OVCOLORS!=="undefined"&&!OVCOLORS[t]){ OVCOLORS[t]=TYPE_PALETTE[k++%TYPE_PALETTE.length]; } }); return out; }
+  var ovKind="income";
   function revShow(src){ revSrc=src; ledgerShow("rev"); }
   function renderRevTabs(){ const el=$("lgRevSubtabs"); if(el){ const types=revTypes(); const h='<button class="lg-subtab" data-rev="overview">Overview</button>'+types.map(t=>'<button class="lg-subtab" data-rev="'+esc(t)+'">'+esc(t)+'</button>').join(""); if(el._h!==h){ el.innerHTML=h; el._h=h; } } document.querySelectorAll("#lgRevSubtabs [data-rev]").forEach(b=>b.classList.toggle("on",b.getAttribute("data-rev")===revSrc)); }
   function revRows(){ return expenses.filter(e=>(e.kind||"expense")==="income" && (e.source||"")===revSrc); }
@@ -1736,7 +1739,7 @@
     $("lg_t_add").disabled=true; m.className="msg info"; m.textContent="Saving\u2026"; const { error }=await sb.from("expenses").insert(rec); $("lg_t_add").disabled=false;
     if(error){ m.className="msg err"; m.textContent=error.message; return; }
     $("lg_t_amt").value=""; $("lg_t_notes").value=""; m.className="msg ok"; m.textContent=src+" added"+(known?".":(INC?" \u2014 new tab created under Revenue.":" \u2014 new expense type created.")); await fetchExpenses(); renderAll(); renderTxn(); $("lg_t_amt").focus(); }
-  function renderAll(){ renderTokStatus(); renderPeriods(); renderDash(); renderSessions(); renderLiveCard(); renderExpenses(); renderSettings(); if($("lgRevTabs")){ renderRevTabs(); renderPf(); renderCbSummary(); renderRevSrc(); if($("lg_ov_line")&&lgTab==="rev"&&revSrc==="overview") renderRevOv(); } if(lgTab==="txn") renderTxn(); }
+  function renderAll(){ renderTokStatus(); renderPeriods(); renderDash(); renderSessions(); renderLiveCard(); renderExpenses(); renderSettings(); if($("lgRevTabs")){ renderRevTabs(); renderPf(); renderCbSummary(); renderRevSrc(); if($("lg_ov_line")&&((lgTab==="rev"&&revSrc==="overview")||lgTab==="exp")) renderRevOv(); } if(lgTab==="txn") renderTxn(); }
   function shiftMonth(dir){ const p=curMonth.split("-"); const d=new Date(+p[0], (+p[1])-1+dir, 1); curMonth=d.getFullYear()+"-"+pad2n(d.getMonth()+1); renderDash(); renderExpenses(); }
 
   function periodList(earliest){ const out=[]; const t=new Date(); let y=t.getFullYear(), mo=t.getMonth(), half=(t.getDate()<=15?1:2); const floor=earliest||(y+"-"+pad2n(mo+1)+"-"+pad2n(t.getDate())); for(let k=0;k<400;k++){ const last=new Date(y,mo+1,0).getDate(), ml=MONTHS[mo].slice(0,3), mm=pad2n(mo+1); const p= half===2 ? {label:ml+" 16 – "+ml+" "+last+", "+y, start:y+"-"+mm+"-16", end:y+"-"+mm+"-"+pad2n(last)} : {label:ml+" 01 – "+ml+" 15, "+y, start:y+"-"+mm+"-01", end:y+"-"+mm+"-15"}; out.push(p); if(p.start<=floor) break; if(half===2){ half=1; } else { half=2; mo--; if(mo<0){ mo=11; y--; } } } return out; }
@@ -2341,8 +2344,11 @@
   function renderRevOv(){
     if(!$("lg_ov_line")) return;
     const bySrcDay={};
-    { const sel=$("lg_ov_type"); if(sel){ const types=revTypes(); const h='<option value="all">All sources</option>'+types.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join(""); if(sel._h!==h){ const v=sel.value; sel.innerHTML=h; sel._h=h; sel.value=types.indexOf(v)>=0?v:"all"; ovType=sel.value; } } }
-    expenses.filter(e=>(e.kind||"expense")==="income").forEach(e=>{ const s=e.source||"Other"; (bySrcDay[s]=bySrcDay[s]||{}); bySrcDay[s][e.txn_date]=(bySrcDay[s][e.txn_date]||0)+Number(e.amount); });
+    const K=ovKind==="expense", noun=K?"expenses":"revenue", keyOf=e=>K?(e.category||"Uncategorized"):(e.source||"Other");
+    if(K){ let q=0; expTypes().forEach(t=>{ if(!OVCOLORS[t]) OVCOLORS[t]=TYPE_PALETTE[q++%TYPE_PALETTE.length]; }); }
+    if($("lg_ov_dtitle")) $("lg_ov_dtitle").textContent=K?"Expenses by type":"Revenue by source";
+    { const sel=$("lg_ov_type"); if(sel){ const types=K?expTypes():revTypes(); const h='<option value="all">'+(K?'All types':'All sources')+'</option>'+types.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join(""); if(sel._h!==h){ const v=sel.value; sel.innerHTML=h; sel._h=h; sel.value=types.indexOf(v)>=0?v:"all"; ovType=sel.value; } } }
+    expenses.filter(e=>(e.kind||"expense")===ovKind).forEach(e=>{ const s=keyOf(e); (bySrcDay[s]=bySrcDay[s]||{}); bySrcDay[s][e.txn_date]=(bySrcDay[s][e.txn_date]||0)+Number(e.amount); });
     let allDates=[]; Object.keys(bySrcDay).forEach(s=>allDates.push.apply(allDates,Object.keys(bySrcDay[s])));
     const allStart=allDates.length?allDates.sort()[0]:today;
     const _pb=pfBounds(); const rs=_pb[0], re=_pb[1], inRange=d=>d>=rs&&d<=re;
@@ -2351,7 +2357,9 @@
     const daysSet={}; Object.keys(bySrcDay).forEach(s=>Object.keys(bySrcDay[s]).forEach(d=>{ if(inRange(d)) daysSet[d]=1; })); const nDays=Object.keys(daysSet).length;
     const srcKeys=Object.keys(totalBySrc).sort((a,b)=>totalBySrc[b]-totalBySrc[a]); const topSrc=srcKeys[0]||"\u2014";
     const ovTax=grand*cfg.tax_rate, ovNet=grand-ovTax;
-    $("lg_ov_kpis").innerHTML=kpi("Revenue",lgUSD(grand),pfRangeLabel(),"grad")+kpi("Token value",cfg.token_rate>0?"\u2248"+lgN(Math.round(grand/cfg.token_rate)):"\u2014","all sources at "+lgUSD(cfg.token_rate)+" per token")+kpi("Taxes",lgUSD(ovTax),Math.round(cfg.tax_rate*100)+"%","warn")+kpi("Net",lgUSD(ovNet),"","mint")+kpi("Avg / day",nDays?lgUSD(grand/nDays):"\u2014",nDays+" active days");
+    { const nMon=Math.max(1,monthsBetween(rs,re<today?re:today).length);
+      if(K){ let wo=0; srcKeys.forEach(k=>{ if(WRITEOFF[k]) wo+=totalBySrc[k]; }); $("lg_ov_kpis").innerHTML=kpi("Expenses",lgUSD(grand),pfRangeLabel(),"warn")+kpi("Avg / month",lgUSD(grand/nMon),nMon+" month"+(nMon>1?"s":""))+kpi("Biggest type",esc(topSrc),srcKeys.length?lgUSD(totalBySrc[topSrc]):"")+kpi("Write-offs",lgUSD(wo),"saves "+lgUSD(wo*cfg.tax_rate)+" in tax","mint")+kpi("Types",String(srcKeys.length),"with spending"); }
+      else $("lg_ov_kpis").innerHTML=kpi("Revenue",lgUSD(grand),pfRangeLabel(),"grad")+kpi("Avg / month",lgUSD(grand/nMon),nMon+" month"+(nMon>1?"s":""))+kpi("Taxes",lgUSD(ovTax),Math.round(cfg.tax_rate*100)+"%","warn")+kpi("Net",lgUSD(ovNet),"","mint")+kpi("Avg / day",nDays?lgUSD(grand/nDays):"\u2014",nDays+" active days"); }
     const rsTs=new Date(rs+"T00:00:00").getTime(); let reTs=new Date(re+"T00:00:00").getTime(); let cMin=rsTs,cMax=reTs; const tdTs=new Date(today+"T00:00:00").getTime(); if(cMax>tdTs) cMax=Math.max(cMin,tdTs); if(cMin===cMax){ cMin-=86400000; cMax+=86400000; }
     ovChart={W:560,pl:56,pr:12,pw:492,minX:cMin,maxX:cMax,points:[]};
     const CW="<div class='lg-cross'></div><div class='lg-tip'></div>";
@@ -2361,11 +2369,11 @@
       if(spanDays<=lim[ovGran]){ for(let q=order.indexOf(ovGran); q>=0; q--){ if(spanDays>lim[order[q]]){ ovGran=order[q]; break; } } }
       if(gs&&gs.value!==ovGran) gs.value=ovGran; }
     const G=ovGran, DAY=86400000, slotMs=G==="week"?7*DAY:G==="month"?30.44*DAY:G==="year"?365.25*DAY:DAY;
-    if($("lg_ov_title")) $("lg_ov_title").textContent="Revenue by "+({day:"day",week:"week",month:"month",year:"year"}[G]);
+    if($("lg_ov_title")) $("lg_ov_title").textContent=(K?"Expenses by ":"Revenue by ")+({day:"day",week:"week",month:"month",year:"year"}[G]);
     const byB={}; srcList.forEach(s=>{ const o=byB[s]={}; Object.keys(bySrcDay[s]||{}).forEach(d=>{ if(!inRange(d)) return; const k=ovBucket(d,G); o[k]=(o[k]||0)+bySrcDay[s][d]; }); });
     { let dateSet={}; srcList.forEach(s=>Object.keys(byB[s]||{}).forEach(d=>{ dateSet[d]=1; })); const days=Object.keys(dateSet).sort();
       if(G!=="day"&&days.length){ let a=new Date(days[0]+"T00:00:00").getTime(), b=new Date(days[days.length-1]+"T00:00:00").getTime(); if(a===b){ a-=slotMs/2; b+=slotMs/2; } ovChart.minX=a; ovChart.maxX=b; }
-      if(!days.length){ $("lg_ov_line").innerHTML="<div class='lg-muted' style='padding:40px;text-align:center'>No "+(ovType==="all"?"revenue":esc(ovType)+" revenue")+" in this range.</div>"; }
+      if(!days.length){ $("lg_ov_line").innerHTML="<div class='lg-muted' style='padding:40px;text-align:center'>No "+(ovType==="all"?noun:esc(ovType)+" "+noun)+" in this range.</div>"; }
       else {
         days.forEach(d=>{ let tot=0; const parts=srcList.map(s=>{ const v=(byB[s]&&byB[s][d])||0; tot+=v; return {label:s,color:ovColor(s),val:v}; }).filter(p=>p.val>0); ovChart.points.push({t:new Date(d+"T00:00:00").getTime(),label:ovBucketLabel(d,G),total:tot,parts:parts}); });
         const leg=(ovType==="all")?("<div class='lg-stackleg'>"+srcList.map(s=>"<span class='lg-sli'><span class='lg-legdot' style='background:"+ovColor(s)+"'></span>"+esc(s)+"</span>").join("")+"</div>"):"";
