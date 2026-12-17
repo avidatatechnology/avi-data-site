@@ -612,7 +612,7 @@
   .lg-tipv{font-family:var(--fm);color:var(--text)}
   .lg-tiptot{margin-top:6px;padding-top:6px;border-top:1px solid var(--line-soft)}
   .lg-tiptot .lg-tipl,.lg-tiptot .lg-tipv{color:var(--text);font-weight:700}
-  .lg-ovgrid{align-items:stretch;grid-template-columns:1.7fr 1fr!important}
+  .lg-ovgrid{align-items:start;grid-template-columns:1.7fr 1fr!important}
   @media (max-width:760px){.lg-ovgrid{grid-template-columns:1fr}}
   .lg-donutwrap{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:10px;justify-content:center;min-height:100%}
   .lg-donut{width:100%;max-width:240px;height:auto;flex:none}
@@ -1065,6 +1065,10 @@
   #specialView .lg-legval{font-family:var(--fb)!important;font-size:13.5px;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap}
   #specialView .lg-legpct{font-family:var(--fb);font-size:12px;color:var(--muted-2);text-align:right;font-variant-numeric:tabular-nums}
   #specialView .lg-leglbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #specialView #txnKindSeg .lg-segbtn[data-txkind="income"].on{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 70%),rgba(52,216,160,.2);color:#d9fbe9;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 16px -8px rgba(52,216,160,.6)}
+  #specialView #txnKindSeg .lg-segbtn[data-txkind="expense"].on{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 70%),rgba(242,96,125,.2);color:#ffe0e6;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 16px -8px rgba(242,96,125,.6)}
+  #specialView #txnKindSeg .lg-segbtn[data-txkind="income"]:not(.on):hover{color:#9fe9c8}
+  #specialView #txnKindSeg .lg-segbtn[data-txkind="expense"]:not(.on):hover{color:#f6a9b8}
   /* ===== Mobile & tablet pass (Finances) ===== */
   #lg_t_table tr.lg-txedit td{vertical-align:middle}
   #lg_t_table tr.lg-txedit .lg-rowinp{width:100%;min-width:0;box-sizing:border-box}
@@ -2572,6 +2576,7 @@
     if(reset) setH(196);
     const card=box.closest(".card"), dbox=$("lg_ov_donut"), dcard=dbox&&dbox.closest(".card"); if(!card||!dcard||!card.offsetParent) return;
     if(Math.abs(card.getBoundingClientRect().top-dcard.getBoundingClientRect().top)>4) return; // stacked (mobile) — leave as is
+    { const vb0=svg.viewBox.baseVal; if(!vb0||Math.abs(vb0.height-300)>=3) setH(300); return; }
     const cb=card.getBoundingClientRect(), pb=parseFloat(getComputedStyle(card).paddingBottom)||0; let bottom=cb.top;
     Array.from(card.children).forEach(c=>{ const r=c.getBoundingClientRect(); if(r.height) bottom=Math.max(bottom,r.bottom); });
     const spare=cb.bottom-pb-bottom, sr=svg.getBoundingClientRect(); if(spare<6||!sr.width) return;
@@ -2612,7 +2617,8 @@
     if($("lg_ov_title")) $("lg_ov_title").textContent=(K?"Expenses by ":"Revenue by ")+({day:"day",week:"week",month:"month",year:"year"}[G]);
     const byB={}; srcList.forEach(s=>{ const o=byB[s]={}; Object.keys(bySrcDay[s]||{}).forEach(d=>{ if(!inRange(d)) return; const k=ovBucket(d,G); o[k]=(o[k]||0)+bySrcDay[s][d]; }); });
     { let dateSet={}; srcList.forEach(s=>Object.keys(byB[s]||{}).forEach(d=>{ dateSet[d]=1; })); const days=Object.keys(dateSet).sort();
-      if(G!=="day"&&days.length){ let a=new Date(days[0]+"T00:00:00").getTime(), b=new Date(days[days.length-1]+"T00:00:00").getTime(); if(a===b){ a-=slotMs/2; b+=slotMs/2; } ovChart.minX=a; ovChart.maxX=b; }
+      if(G!=="day"&&days.length){ let a=new Date(days[0]+"T00:00:00").getTime(), b=new Date(days[days.length-1]+"T00:00:00").getTime(); ovChart.minX=a-slotMs*0.6; ovChart.maxX=b+slotMs*0.6; }
+      else { ovChart.minX-=slotMs*0.8; ovChart.maxX+=slotMs*0.8; }
       if(!days.length){ $("lg_ov_line").innerHTML="<div class='lg-muted' style='padding:40px;text-align:center'>No "+(ovType==="all"?noun:esc(ovType)+" "+noun)+" in this range.</div>"; }
       else {
         days.forEach(d=>{ let tot=0; const parts=srcList.map(s=>{ const v=(byB[s]&&byB[s][d])||0; tot+=v; return {label:s,color:ovColor(s),val:v}; }).filter(p=>p.val>0).sort((a,b)=>b.val-a.val); ovChart.points.push({t:new Date(d+"T00:00:00").getTime(),label:ovBucketLabel(d,G),total:tot,parts:parts}); });
