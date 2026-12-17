@@ -1838,6 +1838,7 @@
     let sec="", top=-1, grp=-1, itm=-1; const items=[];
     document.querySelectorAll("#lg_d_pnl tbody tr").forEach((tr,i)=>{ const ps=tr.getAttribute("data-psec"); if(ps){ sec=ps; return; } if(!sec) return;
       let tier=null; if(tr.matches(".pnl-grp")){ tier=sec+"|t"; grp=i; itm=i; } else if(tr.matches(".pnl-item.pnl-child")){ tier=sec+"|c"+grp; itm=i; } else if(tr.matches(".pnl-item")){ tier=sec+"|t"; itm=i; grp=-1; } else if(tr.matches(".pnl-det")){ tier=sec+"|d"+itm; } else { if(!tr.matches(".pnl-trsub,.pnl-trmini")) {} return; }
+      if(tr.matches(".pnl-grp.open")) return;
       tr.querySelectorAll("td[data-pcol]").forEach(td=>{ const c=td.getAttribute("data-pcol"); if(c==="tot") return; items.push({td,sec,tier,row:i,col:c,v:num(td)}); }); });
     const mx={}; items.forEach(o=>{ const k=mode==="row"?"r"+o.row:o.tier+"|"+o.col; mx[k]=Math.max(mx[k]||0,o.v); o.k=k; });
     items.forEach(o=>{ const m=mx[o.k]; if(!m||!o.v) return; const r=o.v/m; const rgb=o.sec==="income"?"52,216,160":"242,96,125"; o.td.style.background="rgba("+rgb+","+(0.05+0.42*r*r).toFixed(3)+")"; if(r>0.6) o.td.style.color="var(--text)"; }); }
