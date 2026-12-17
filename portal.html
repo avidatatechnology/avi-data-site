@@ -801,7 +801,7 @@
   #lg_d_pnl tr:hover .pnl-ico{opacity:1}
   .pnl-ico:hover{color:var(--text);background:rgba(255,255,255,.07)}
   .pnl-renin{background:rgba(255,255,255,.06);border:1px solid rgba(110,139,255,.5);border-radius:7px;color:var(--text);font:600 13.5px var(--fb);padding:3px 8px;width:170px;outline:none}
-  .pnl-hint{font-size:11.5px;color:var(--muted-2);align-self:center;margin-left:4px}
+
   .ptm-ov{position:fixed;inset:0;z-index:9000;background:rgba(5,7,14,.72);backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px}
   .ptm{width:min(600px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:#11141f;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
   .ptm-hd{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 24px 14px}
@@ -830,6 +830,30 @@
   .ptm .pnl-sw.on span{transform:translateX(13px)}
   .ptm .pnl-sw.mix span{transform:translateX(6.5px)}
   .ptm-ft{font-size:11.5px;color:var(--muted-2);padding:12px 24px 18px;border-top:1px solid var(--line)}
+  .pnl-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:-20px -20px 0;padding:16px 20px 14px;border-radius:var(--r) var(--r) 0 0;background:var(--panel)}
+  .pnl-head .ch{margin:0;font-size:15px}
+  .pnl-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pnl-seg{display:inline-flex;align-items:center;gap:2px;height:32px;padding:3px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);box-sizing:border-box}
+  .pnl-seg button{height:100%;background:none;border:0;color:var(--muted);font:500 12px var(--fb);padding:0 10px;border-radius:7px;cursor:pointer;transition:background .15s,color .15s}
+  .pnl-seg button:hover{color:var(--text);background:rgba(255,255,255,.04)}
+  .pnl-seg button.on{background:rgba(110,139,255,.16);color:var(--brand-2)}
+  .pnl-seg-l{font-family:var(--fm);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);padding:0 6px 0 7px}
+  .pnl-tbtn{height:32px;box-sizing:border-box;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);font:500 12px var(--fb);padding:0 13px;border-radius:10px;cursor:pointer}
+  .pnl-tbtn:hover{color:var(--text);border-color:rgba(110,139,255,.45)}
+  .pnl-tbtn-main{color:var(--brand-2);border-color:rgba(110,139,255,.35);background:rgba(110,139,255,.1)}
+  .pnl-hint{display:none}
+  .pnl-isdrag .pnl-hint{display:block;position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;background:var(--raised,#1a2135);border:1px solid rgba(110,139,255,.4);color:var(--text);font-size:12.5px;padding:8px 14px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .lg-pnl .pnl-tbl thead th:first-child{background:var(--panel)}
+  @media(min-width:1100px){
+    .card.lg-pnl{overflow:visible}
+    .lg-pnl .pnl-scroll{overflow:visible}
+    .lg-pnl .pnl-head{position:sticky;top:0;z-index:7}
+    .lg-pnl .pnl-tbl thead th{position:sticky;top:var(--pnlh,62px);z-index:6;background:var(--panel);border-bottom:0;box-shadow:inset 0 -1px 0 var(--line)}
+    .lg-pnl .pnl-tbl thead th:first-child{z-index:8}
+    .lg-pnl .pnl-tbl thead .pnl-tot{background:linear-gradient(rgba(110,139,255,.06),rgba(110,139,255,.06)),var(--panel)}
+    .lg-pnl.pnl-stuck .pnl-head{border-radius:0;box-shadow:0 1px 0 var(--line-soft)}
+    .lg-pnl.pnl-stuck .pnl-tbl thead th{box-shadow:inset 0 -1px 0 var(--line),0 10px 14px -12px rgba(0,0,0,.7)}
+  }
   .pnl-car-d{background:transparent!important;border-color:var(--line)!important;color:var(--muted)!important;cursor:pointer}
   #lg_d_pnl tr.pnl-item:hover .pnl-car-d{color:var(--text)!important;border-color:rgba(110,139,255,.45)!important}
   #lg_d_pnl tr.dopen .pnl-car-d{color:var(--brand-2)!important;border-color:rgba(110,139,255,.45)!important}
@@ -848,11 +872,6 @@
   #lg_d_pnl tr[data-pdet] td[data-pcol]:hover,#lg_d_pnl tr[data-pgrp] td[data-pcol]:hover{color:var(--brand-2);box-shadow:inset 0 -1px 0 rgba(110,139,255,.5)}
   #lg_d_pnl tr.pnl-det td.pnl-scol{color:var(--text)}
   #lg_d_pnl td.pnl-scol{background:rgba(110,139,255,.06)}
-  .pnl-heat{display:inline-flex;align-items:center;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.03)}
-  .pnl-heat-l{font-family:var(--fm);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);padding:0 6px 0 5px}
-  .pnl-heat button{background:none;border:0;color:var(--muted);font:500 12px var(--fb);padding:4px 9px;border-radius:7px;cursor:pointer}
-  .pnl-heat button:hover{color:var(--text)}
-  .pnl-heat button.on{background:rgba(110,139,255,.16);color:var(--brand-2)}
   #lg_d_pnl td[data-pcol]{transition:background .2s}
   #lg_d_pnl.heat-on tr.pnl-grp.open th,#lg_d_pnl.heat-on tr.pnl-grp.open td{background:transparent;font-weight:500;color:var(--muted)}
   #lg_d_pnl.heat-on tr.pnl-grp.open th .pnl-name{color:var(--text)}
@@ -864,21 +883,6 @@
   #lg_d_pnl tr.pnl-item,#lg_d_pnl tr.pnl-grp{cursor:default!important}
   #lg_d_pnl .pnl-car{cursor:pointer}
   #lg_d_pnl .pnl-car:hover{color:var(--text)!important;border-color:rgba(110,139,255,.6)!important;background:rgba(110,139,255,.2)!important}
-  @media(min-width:1100px){
-    .card.lg-pnl{overflow:visible}
-    .lg-pnl .pnl-scroll{overflow:visible}
-    .lg-pnl .pnl-head{position:sticky;top:0;z-index:7;background:var(--panel);padding:12px 0 8px;margin-top:-12px;box-shadow:-20px 0 0 var(--panel),20px 0 0 var(--panel)}
-    .lg-pnl .pnl-tbl thead th{position:sticky;top:var(--pnlh,52px);z-index:6;background:var(--panel);box-shadow:0 1px 0 var(--line)}
-    .lg-pnl .pnl-tbl thead th:first-child{z-index:8;background:var(--panel);box-shadow:-20px 0 0 var(--panel),0 1px 0 var(--line)}
-    .lg-pnl .pnl-tbl thead th:last-child{box-shadow:20px 0 0 var(--panel),0 1px 0 var(--line)}
-    .lg-pnl .pnl-tbl thead .pnl-tot{background:linear-gradient(rgba(110,139,255,.06),rgba(110,139,255,.06)),var(--panel)}
-  }
-  .pnl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
-  .pnl-head .ch{margin:0}
-  .pnl-tools{display:flex;gap:6px}
-  .pnl-tbtn{background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);font:500 12px var(--fb);padding:6px 11px;border-radius:9px;cursor:pointer}
-  .pnl-tbtn:hover{color:var(--text);border-color:rgba(110,139,255,.45)}
-  .pnl-tbtn-main{color:var(--brand-2);border-color:rgba(110,139,255,.35);background:rgba(110,139,255,.1)}
   .pnl-lbl{display:inline-flex;align-items:center;gap:9px}
   .pnl-child th[scope=row]{padding-left:34px}
   .pnl-car-x{visibility:hidden}
@@ -1157,7 +1161,7 @@
         <div class='pf-cd pf-end' data-pf='end'><button type='button' class='pf-cd-btn'><span class='pf-cd-val'></span><svg class='pf-cd-car' width='10' height='6' viewBox='0 0 10 6' fill='none'><path d='M1 1l4 4 4-4' stroke='currentColor' stroke-width='1.5'/></svg></button><div class='pf-cd-menu'></div></div>
       </div>
       <div class="summary" id="lg_d_kpis"></div>
-      <div class="card lg-pnl"><div class="pnl-head"><div class="ch">Profit &amp; Loss &middot; <span id="lg_pnl_month" style="color:var(--muted);font-weight:400"></span></div><div class="pnl-tools"><button type="button" class="pnl-tbtn" data-pnlall="open">Expand all</button><button type="button" class="pnl-tbtn" data-pnlall="close">Collapse all</button><span class="pnl-heat" id="pnlHeat"><span class="pnl-heat-l">Heatmap</span><button type="button" data-pheat="off">Off</button><button type="button" data-pheat="row">By row</button><button type="button" data-pheat="col">By month</button></span><button type="button" class="pnl-tbtn pnl-tbtn-main" id="pnlTaxBtn">Taxed sources</button><span class="pnl-hint" id="pnlHint">Drag a row onto another to group</span></div></div><div id="pnlGroupEditor" style="display:none"></div><datalist id="pnlGroupList"></datalist><div id="lg_d_pnl"></div></div>
+      <div class="card lg-pnl"><div class="pnl-head"><div class="ch">Profit &amp; Loss &middot; <span id="lg_pnl_month" style="color:var(--muted);font-weight:400"></span></div><div class="pnl-tools"><span class="pnl-seg"><button type="button" data-pnlall="open" title="Open every group">Expand all</button><button type="button" data-pnlall="close" title="Close every group and detail">Collapse all</button></span><span class="pnl-seg pnl-heat" id="pnlHeat"><span class="pnl-seg-l">Heatmap</span><button type="button" data-pheat="off">Off</button><button type="button" data-pheat="row">By row</button><button type="button" data-pheat="col">By month</button></span><button type="button" class="pnl-tbtn pnl-tbtn-main" id="pnlTaxBtn">Taxed sources</button></div></div><div class="pnl-hint" id="pnlHint">Drag a row onto another to group</div><div id="pnlGroupEditor" style="display:none"></div><datalist id="pnlGroupList"></datalist><div id="lg_d_pnl"></div></div>
     </div>
 
     <!-- ===== REVENUE SUBTABS ===== -->
@@ -1855,6 +1859,7 @@
       if(open) ks.forEach(k=>{ h+=item(k,true); }); });
     return h; }
   let LASTM=null, PSM=null, PSORT="tot", PCOLM={};
+  (function(){ let raf=0; const chk=()=>{ raf=0; const c=document.querySelector(".card.lg-pnl"), h=c&&c.querySelector(".pnl-head"); if(!c||!h) return; c.classList.toggle("pnl-stuck",c.getBoundingClientRect().top<-1); }; window.addEventListener("scroll",()=>{ if(!raf) raf=requestAnimationFrame(chk); },{passive:true}); })();
   function pnlAnchored(tr,fn){ const a=tr.getAttribute("data-pdet")?"data-pdet":"data-pgrp", key=tr.getAttribute(a), y=tr.getBoundingClientRect().top; fn(); const n=document.querySelector('#lg_d_pnl tr['+a+'="'+CSS.escape(key)+'"]'); if(n){ const d=n.getBoundingClientRect().top-y; if(Math.abs(d)>1) window.scrollBy(0,d); } }
   function pnlDcol(){ document.querySelectorAll("#lg_d_pnl tr[data-dcol]").forEach(tr=>{ const c=tr.getAttribute("data-dcol"); const td=tr.querySelector('td[data-pcol="'+CSS.escape(c)+'"]'); if(td) td.classList.add("pnl-dcol"); }); }
   function pnlHeat(){ const mode=PNLC.__heat||"off"; document.querySelectorAll("#pnlHeat [data-pheat]").forEach(b=>b.classList.toggle("on",b.getAttribute("data-pheat")===mode)); const host=$("lg_d_pnl"); if(host) host.classList.toggle("heat-on",mode!=="off"); if(mode==="off") return;
