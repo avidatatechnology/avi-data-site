@@ -1644,7 +1644,7 @@
     sessions.filter(s=>s.session_date>=ds&&s.session_date<=de).forEach(s=>{ tokens+=sessionMetrics(s).tokens; const mn=Math.max(0,(new Date(sessEnd(s))-new Date(s.start_ts))/60000); smin[s.session_date]=(smin[s.session_date]||0)+mn; sessDaysSet[s.session_date]=1; });
     for(const d in offDay){ if(d>=ds&&d<=de) tokens+=offTok(d); }
     const tokRev=tokens*cfg.token_rate; let mins=0; for(const k in smin) mins+=smin[k];
-    const NONCASH={TH:1};
+    const NONCASH={};
     const tx=expenses.filter(e=>e.txn_date>=ds&&e.txn_date<=de);
     const cashBySrc={}, giftBySrc={}; let cashInc=0, giftInc=0, untaxed=0; const cashDays={};
     tx.filter(e=>(e.kind||"expense")==="income").forEach(e=>{ const s=e.source||"Other", amt=Number(e.amount); if(NOTAX[s]) untaxed+=amt; if(NONCASH[s]){ giftBySrc[s]=(giftBySrc[s]||0)+amt; giftInc+=amt; } else { cashBySrc[s]=(cashBySrc[s]||0)+amt; cashInc+=amt; } cashDays[e.txn_date]=1; });
