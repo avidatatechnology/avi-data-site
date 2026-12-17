@@ -802,6 +802,29 @@
   .pnl-ico:hover{color:var(--text);background:rgba(255,255,255,.07)}
   .pnl-renin{background:rgba(255,255,255,.06);border:1px solid rgba(110,139,255,.5);border-radius:7px;color:var(--text);font:600 13.5px var(--fb);padding:3px 8px;width:170px;outline:none}
   .pnl-hint{font-size:11.5px;color:var(--muted-2);align-self:center;margin-left:4px}
+  .ptm-ov{position:fixed;inset:0;z-index:9000;background:rgba(5,7,14,.72);backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px}
+  .ptm{width:min(720px,100%);max-height:calc(100vh - 48px);display:flex;flex-direction:column;background:#11141f;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  .ptm-hd{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 24px 14px}
+  .ptm-t{font:600 18px var(--fb);color:var(--text)}
+  .ptm-s{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .ptm-x{background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);width:32px;height:32px;border-radius:9px;font-size:18px;cursor:pointer}
+  .ptm-x:hover{color:var(--text)}
+  .ptm-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 24px 16px}
+  .ptm-sum div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .ptm-sum span{display:block;font-family:var(--fm);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2)}
+  .ptm-sum b{font:600 16px var(--fb);color:var(--text)}
+  .ptm-red{color:#ff7a8a!important}
+  .ptm-body{overflow:auto;padding:0 24px 8px}
+  .ptm-grp{margin-bottom:14px}
+  .ptm-gh{display:flex;justify-content:space-between;align-items:center;font-family:var(--fm);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--brand-2);padding:6px 2px;border-bottom:1px solid var(--line)}
+  .ptm-row{display:grid;grid-template-columns:1fr auto auto;gap:16px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line-soft,rgba(255,255,255,.05));cursor:pointer;font-size:14px}
+  .ptm-row.off .ptm-n,.ptm-row.off .ptm-a{opacity:.45}
+  .ptm-a{color:var(--muted);font-variant-numeric:tabular-nums}
+  .ptm .pnl-sw{width:34px;height:19px}
+  .ptm .pnl-sw span{width:13px;height:13px;top:2px;left:2px}
+  .ptm .pnl-sw.on span{transform:translateX(15px)}
+  .ptm .pnl-sw.mix span{transform:translateX(7.5px)}
+  .ptm-ft{font-size:11.5px;color:var(--muted-2);padding:12px 24px 18px;border-top:1px solid var(--line)}
   .pnl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
   .pnl-head .ch{margin:0}
   .pnl-tools{display:flex;gap:6px}
@@ -813,8 +836,8 @@
   .pnl-child th[scope=row] .pnl-name{color:var(--muted)}
   .pnl-name.nt{opacity:.6}
   .pnl-grp{cursor:pointer}
-  .pnl-grp th[scope=row]{font-weight:600}
-  .pnl-grp td{color:var(--text);font-weight:600}
+  .pnl-grp th[scope=row]{font-weight:inherit}
+  .pnl-grp td{font-weight:inherit}
   .pnl-car{width:16px;height:16px;border-radius:5px;display:inline-grid;place-items:center;font-size:12px;line-height:1;color:var(--brand-2);background:rgba(110,139,255,.14);border:1px solid rgba(110,139,255,.3)}
   .pnl-cnt{font-size:10.5px;color:var(--muted-2);background:rgba(255,255,255,.05);border-radius:999px;padding:1px 7px}
   .pnl-sw{position:relative;width:26px;height:15px;flex:none;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.08);cursor:pointer;padding:0;transition:background .2s}
@@ -1082,7 +1105,7 @@
         <div class='pf-cd pf-end' data-pf='end'><button type='button' class='pf-cd-btn'><span class='pf-cd-val'></span><svg class='pf-cd-car' width='10' height='6' viewBox='0 0 10 6' fill='none'><path d='M1 1l4 4 4-4' stroke='currentColor' stroke-width='1.5'/></svg></button><div class='pf-cd-menu'></div></div>
       </div>
       <div class="summary" id="lg_d_kpis"></div>
-      <div class="card lg-pnl"><div class="pnl-head"><div class="ch">Profit &amp; Loss &middot; <span id="lg_pnl_month" style="color:var(--muted);font-weight:400"></span></div><div class="pnl-tools"><button type="button" class="pnl-tbtn" data-pnlall="open">Expand all</button><button type="button" class="pnl-tbtn" data-pnlall="close">Collapse all</button><span class="pnl-hint" id="pnlHint">Drag a row onto another to group</span></div></div><div id="pnlGroupEditor" style="display:none"></div><datalist id="pnlGroupList"></datalist><div id="lg_d_pnl"></div></div>
+      <div class="card lg-pnl"><div class="pnl-head"><div class="ch">Profit &amp; Loss &middot; <span id="lg_pnl_month" style="color:var(--muted);font-weight:400"></span></div><div class="pnl-tools"><button type="button" class="pnl-tbtn" data-pnlall="open">Expand all</button><button type="button" class="pnl-tbtn" data-pnlall="close">Collapse all</button><button type="button" class="pnl-tbtn pnl-tbtn-main" id="pnlTaxBtn">Taxed sources</button><span class="pnl-hint" id="pnlHint">Drag a row onto another to group</span></div></div><div id="pnlGroupEditor" style="display:none"></div><datalist id="pnlGroupList"></datalist><div id="lg_d_pnl"></div></div>
     </div>
 
     <!-- ===== REVENUE SUBTABS ===== -->
@@ -1756,15 +1779,36 @@
     keys.forEach(k=>{ const g=G[k]; if(g){ if(!groups[g]){ groups[g]=[]; order.push({g}); } groups[g].push(k); } else order.push({k}); });
     const tot=o=>o.g?groups[o.g].reduce((a,k)=>a+val(M,k),0):val(M,o.k); order.sort((a,b)=>tot(b)-tot(a));
     const INC=kind==="income";
-    const sw=(k)=>INC?'<button type="button" class="pnl-sw'+(NOTAX[k]?'':' on')+'" data-tsk="'+esc(k)+'" title="'+(NOTAX[k]?'Not taxed \u2014 click to tax':'Taxed \u2014 click to stop taxing')+'"><span></span></button>':'';
+    LASTM=M; const sw=(k)=>'';  const _sw0=(k)=>INC?'<button type="button" class="pnl-sw'+(NOTAX[k]?'':' on')+'" data-tsk="'+esc(k)+'" title="'+(NOTAX[k]?'Not taxed \u2014 click to tax':'Taxed \u2014 click to stop taxing')+'"><span></span></button>':'';
     const grip='<span class="pnl-grip" title="Drag onto another row to group">\u22EE\u22EE</span>';
     const item=(k,child)=>'<tr class="pnl-item'+(child?' pnl-child':'')+'" draggable="true" data-pk="'+esc(kind+"|"+k)+'"><th scope="row"><span class="pnl-lbl">'+grip+sw(k)+'<span class="pnl-name'+(INC&&NOTAX[k]?' nt':'')+'">'+esc(k)+'</span>'+(child?'<button type="button" class="pnl-ico pnl-ungrp" data-pungrp="'+esc(kind+"|"+k)+'" title="Remove from group">\u2197</button>':'')+'</span></th>'+cells(m=>zu(val(m,k)))+'</tr>';
     let h=''; order.forEach(o=>{ if(o.k){ h+=item(o.k,false); return; } const ks=groups[o.g], key=kind+"|"+o.g, open=!PNLC[key];
       const allTaxed=ks.every(k=>!NOTAX[k]), anyTaxed=ks.some(k=>!NOTAX[k]);
-      const gsw=INC?'<button type="button" class="pnl-sw'+(allTaxed?' on':anyTaxed?' mix':'')+'" data-tsg="'+esc(o.g)+'" title="Tax all / none in this group"><span></span></button>':'';
+      const gsw=''; const _g0=INC?'<button type="button" class="pnl-sw'+(allTaxed?' on':anyTaxed?' mix':'')+'" data-tsg="'+esc(o.g)+'" title="Tax all / none in this group"><span></span></button>':'';
       h+='<tr class="pnl-grp'+(open?' open':'')+'" draggable="true" data-pgrp="'+esc(key)+'"><th scope="row"><span class="pnl-lbl">'+grip+gsw+'<span class="pnl-car">'+(open?'\u2212':'+')+'</span><span class="pnl-name">'+esc(o.g)+'</span><span class="pnl-cnt">'+ks.length+'</span><button type="button" class="pnl-ico pnl-ren" data-pren="'+esc(key)+'" title="Rename group">\u270E</button><button type="button" class="pnl-ico pnl-dis" data-pdis="'+esc(key)+'" title="Ungroup all">\u00D7</button></span></th>'+cells(m=>zu(ks.reduce((a,k)=>a+val(m,k),0)))+'</tr>';
       if(open) ks.forEach(k=>{ h+=item(k,true); }); });
     return h; }
+  let LASTM=null;
+  function taxModal(open){ let ov=$("pnlTaxModal"); if(open===false){ if(ov) ov.remove(); return; }
+    if(!ov){ ov=document.createElement("div"); ov.id="pnlTaxModal"; ov.className="ptm-ov"; document.body.appendChild(ov); }
+    const M=LASTM||{cashBySrc:{}}; const amt=k=>(M.cashBySrc&&M.cashBySrc[k])||0;
+    const keys=[...new Set(revTypes().concat(Object.keys(M.cashBySrc||{})))].sort((a,b)=>amt(b)-amt(a));
+    const G=PNLG.income||{}; const groups={}, order=[]; keys.forEach(k=>{ const g=G[k]||""; if(!groups[g]){ groups[g]=[]; order.push(g); } groups[g].push(k); });
+    order.sort((a,b)=>(a==="")-(b==="")||groups[b].reduce((x,k)=>x+amt(k),0)-groups[a].reduce((x,k)=>x+amt(k),0));
+    const sw=(on,attr)=>'<button type="button" class="pnl-sw'+(on===true?' on':on==="mix"?' mix':'')+'" '+attr+'><span></span></button>';
+    let taxed=0,un=0; keys.forEach(k=>{ if(NOTAX[k]) un+=amt(k); else taxed+=amt(k); });
+    let h='<div class="ptm"><div class="ptm-hd"><div><div class="ptm-t">Taxed sources</div><div class="ptm-s">Turn a source off to leave it out of the tax estimate.</div></div><button type="button" class="ptm-x" data-ptmclose>\u00D7</button></div>'
+      +'<div class="ptm-sum"><div><span>Taxed</span><b>'+lgUSD(taxed)+'</b></div><div><span>Not taxed</span><b>'+lgUSD(un)+'</b></div><div><span>Est. set-aside</span><b class="ptm-red">'+lgUSD(M.taxW||0)+'</b></div></div><div class="ptm-body">';
+    order.forEach(g=>{ const ks=groups[g]; const nOn=ks.filter(k=>!NOTAX[k]).length; const st=nOn===ks.length?true:nOn?"mix":false;
+      h+='<div class="ptm-grp"><div class="ptm-gh"><span>'+(g?esc(g):'Ungrouped')+'</span>'+(g?sw(st,'data-tsg="'+esc(g)+'" title="All on / off"'):'')+'</div>';
+      ks.forEach(k=>{ h+='<label class="ptm-row'+(NOTAX[k]?' off':'')+'"><span class="ptm-n">'+esc(k)+'</span><span class="ptm-a">'+lgUSD(amt(k))+'</span>'+sw(!NOTAX[k],'data-tsk="'+esc(k)+'"')+'</label>'; });
+      h+='</div>'; });
+    const sc=ov.querySelector('.ptm-body'), st0=sc?sc.scrollTop:0;
+    ov.innerHTML=h+'</div><div class="ptm-ft">Amounts are for the date range shown. Changes save for everyone.</div></div>'; const sc2=ov.querySelector('.ptm-body'); if(sc2) sc2.scrollTop=st0; }
+  document.addEventListener("click",e=>{ const t=e.target; if(!t.closest) return;
+    if(t.closest("#pnlTaxBtn")){ taxModal(true); return; }
+    if(t.closest("[data-ptmclose]")||t.id==="pnlTaxModal"){ taxModal(false); return; } },true);
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("pnlTaxModal")) taxModal(false); });
   function pnlMembers(kd,g){ const G=PNLG[kd]||{}; return Object.keys(G).filter(k=>G[k]===g); }
   function pnlSetGroup(kd,keys,g){ PNLG[kd]=PNLG[kd]||{}; keys.forEach(k=>{ if(g) PNLG[kd][k]=g; else delete PNLG[kd][k]; }); saveShared(); renderDash(); }
   function pnlNewName(kd){ const used={}; Object.values(PNLG[kd]||{}).forEach(g=>used[g]=1); let n="New group",i=2; while(used[n]) n="New group "+(i++); return n; }
@@ -1783,7 +1827,7 @@
     document.addEventListener("dragover",e=>{ if(!drag) return; const tr=e.target.closest&&e.target.closest("#lg_d_pnl tr[data-pk],#lg_d_pnl tr[data-pgrp],#lg_d_pnl tr[data-psec]"); const t=info(tr);
       const ok=t&&t.kd===drag.kd&&!(t.k&&t.k===drag.k)&&!(t.grp&&t.grp===drag.grp)&&!(t.grp&&drag.g===t.grp)&&!(t.k&&drag.grp&&t.g===drag.grp)&&!(t.k&&drag.g&&t.g===drag.g)&&!(t.sec&&!drag.g&&!drag.grp);
       if(!ok){ clear(); return; } e.preventDefault(); try{ e.dataTransfer.dropEffect="move"; }catch(_){} if(over!==tr){ clear(); over=tr; tr.classList.add(t.sec?"pnl-dropout":"pnl-dropin"); } });
-    document.addEventListener("drop",e=>{ if(!drag||!over) return; e.preventDefault(); const t=info(over), d=drag; clear(); drag=null; const kd=d.kd;
+    document.addEventListener("drop",e=>{ if(!drag||!over) return; e.preventDefault(); const t=info(over), d=drag; clear(); drag=null; document.body.classList.remove("pnl-isdrag"); hint("Drag a row onto another to group"); const kd=d.kd;
       const src=d.grp?pnlMembers(kd,d.grp):[d.k];
       if(t.sec){ pnlSetGroup(kd,src,""); return; }
       if(t.grp){ pnlSetGroup(kd,src,t.grp); return; }
@@ -1819,7 +1863,7 @@
     const yms=monthsBetween(ds,de), multi=yms.length>1;
     const M=calcMetrics(ds,de);
     $("lg_d_kpis").innerHTML=kpi("Revenue",lgUSD(M.totalRev),multi?pfRangeLabel():"","grad")+kpi("Taxes after write-offs",lgUSD(M.taxW),lgUSD(M.taxes)+" before write-offs","warn")+kpi("Net",lgUSD(M.netInc),"after write-offs & taxes","mint")+kpi("Write-offs",lgUSD(M.woTot),"saves "+lgUSD(M.taxSaved)+" in tax");
-    try{ renderWoSplit(M); }catch(_){}
+    try{ renderWoSplit(M); }catch(_){} try{ if($("pnlTaxModal")) setTimeout(()=>taxModal(true),0); }catch(_){}
     { const hrs=M.mins/60, endD=de<today?de:today, span=Math.max(1,Math.round((new Date(endD+"T00:00:00")-new Date(ds+"T00:00:00"))/86400000)+1), pctD=Math.round(M.workDays/span*100);
       $("lg_d_avg").innerHTML=kpi("Days worked",String(M.workDays),"of "+span+" days \u00b7 "+pctD+"%","grad")
         +kpi("Avg hours / day",M.workDays?(hrs/M.workDays).toFixed(1)+"h":"\u2014","on days worked")
