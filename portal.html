@@ -28,6 +28,8 @@
   .bgfx .b1{width:540px;height:540px;background:radial-gradient(circle,rgba(110,139,255,.16),transparent 70%);top:-180px;right:-60px;animation:drift1 28s ease-in-out infinite}
   .bgfx .b2{width:480px;height:480px;background:radial-gradient(circle,rgba(52,216,160,.12),transparent 70%);bottom:-200px;left:-140px;animation:drift2 34s ease-in-out infinite}
   .bgfx .grid{position:absolute;inset:-60%;background:linear-gradient(rgba(110,139,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(110,139,255,.045) 1px,transparent 1px);background-size:48px 48px;opacity:.45;animation:gridmove 42s linear infinite}
+  .bgfx .blob,.bgfx .grid,.bgfx .pdot{will-change:transform;backface-visibility:hidden}
+  .bgfx{contain:strict}
   .bgfx .pdot{position:absolute;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint);opacity:.45;animation:swirl ease-in-out infinite}
   @keyframes gridmove{to{transform:translate(48px,48px)}}
   @keyframes drift1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-46px,34px) scale(1.09)}}
@@ -1262,7 +1264,7 @@
   let elements=null, activeInvoice=null, me=null;
 
   (function(){ if(reduce)return; const fx=$("bgfx"); for(let i=0;i<16;i++){const d=document.createElement("span");d.className="pdot";const sz=2+Math.random()*3;d.style.width=d.style.height=sz+"px";d.style.top=(Math.random()*100)+"%";d.style.left=(Math.random()*100)+"%";d.style.setProperty("--dx",(Math.random()*120-60).toFixed(0)+"px");d.style.setProperty("--dy",(Math.random()*120-60).toFixed(0)+"px");d.style.animationDuration=(14+Math.random()*22).toFixed(0)+"s";d.style.animationDelay=(-Math.random()*20).toFixed(0)+"s";d.style.opacity=(0.25+Math.random()*0.35).toFixed(2);fx.appendChild(d);} })();
-  (function(){ if(reduce)return; if(!window.matchMedia('(hover:hover) and (pointer:fine)').matches)return; document.body.classList.add('cz'); const c=document.createElement('div');c.id='cursor';c.innerHTML='<div class="ring"></div><div class="cd"></div>';document.body.appendChild(c);const ring=c.querySelector('.ring'),dot=c.querySelector('.cd');let rx=innerWidth/2,ry=innerHeight/2,mx=rx,my=ry;addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});(function loop(){rx+=(mx-rx)*0.2;ry+=(my-ry)*0.2;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();const hot='a,button,input,select,textarea,.pill,.inv,.crow,.card,.rcpt';document.addEventListener('mouseover',e=>{if(e.target.closest&&e.target.closest(hot))document.body.classList.add('curhot');});document.addEventListener('mouseout',e=>{const t=e.relatedTarget;if(!(t&&t.closest&&t.closest(hot)))document.body.classList.remove('curhot');});document.addEventListener('mousedown',()=>document.body.classList.add('curdown'));document.addEventListener('mouseup',()=>document.body.classList.remove('curdown')); })();
+  (function(){ return; if(!window.matchMedia('(hover:hover) and (pointer:fine)').matches)return; document.body.classList.add('cz'); const c=document.createElement('div');c.id='cursor';c.innerHTML='<div class="ring"></div><div class="cd"></div>';document.body.appendChild(c);const ring=c.querySelector('.ring'),dot=c.querySelector('.cd');let rx=innerWidth/2,ry=innerHeight/2,mx=rx,my=ry;addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});(function loop(){rx+=(mx-rx)*0.2;ry+=(my-ry)*0.2;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();const hot='a,button,input,select,textarea,.pill,.inv,.crow,.card,.rcpt';document.addEventListener('mouseover',e=>{if(e.target.closest&&e.target.closest(hot))document.body.classList.add('curhot');});document.addEventListener('mouseout',e=>{const t=e.relatedTarget;if(!(t&&t.closest&&t.closest(hot)))document.body.classList.remove('curhot');});document.addEventListener('mousedown',()=>document.body.classList.add('curdown'));document.addEventListener('mouseup',()=>document.body.classList.remove('curdown')); })();
 
   function openModal(html){ $("modalBody").innerHTML=html; $("modal").classList.add("on"); show($("modal"),true); $("modal").scrollTop=0; }
   function closeModal(){ $("modal").classList.remove("on"); show($("modal"),false); $("modalBody").innerHTML=""; }
@@ -1743,10 +1745,10 @@
     body+=row("Operating income",m=>lgUSD(m.totalRev-m.expTot),"pnl-trmid");
     body+=secRow("Taxes");
     const pct=Math.round(cfg.tax_rate*100)+"%";
-    body+=row('<span class="lg-muted">Not taxed ('+esc(notaxLbl())+')</span>',m=>'<span class="lg-muted">'+lgUSD(m.untaxed)+'</span>');
-    body+=row('<span class="lg-muted">Tax before write-offs ('+pct+' of taxed revenue)</span>',m=>'<span class="lg-muted">'+lgUSD(m.taxes)+'</span>');
+    body+=row('<span class="lg-muted" title="'+esc(notaxLbl())+'">Not taxed ('+Object.keys(NOTAX).filter(k=>NOTAX[k]).length+' sources)</span>',m=>'<span class="lg-muted">'+lgUSD(m.untaxed)+'</span>');
+    body+=row('<span class="lg-muted">Tax before write-offs ('+pct+')</span>',m=>'<span class="lg-muted">'+lgUSD(m.taxes)+'</span>');
     body+=row('<span class="lg-muted">Tax saved by write-offs</span>',m=>'<span class="lg-muted" style="color:var(--mint)">'+lgUSD(m.taxSaved)+'</span>');
-    body+=row("Est. set-aside — after write-offs ("+pct+" of taxed revenue less write-offs)",m=>"\u2212"+lgUSD(m.taxW),"","pnl-taxamt");
+    body+=row("Est. set-aside ("+pct+", after write-offs)",m=>"\u2212"+lgUSD(m.taxW),"","pnl-taxamt");
     body+=row("Net income",m=>lgUSD(m.netInc),"pnl-trnet");
     if(anyGift){
       body+=row("Less: non-cash gifts",m=>"\u2212"+lgUSD(m.giftInc),"pnl-trrecon","pnl-taxamt");
