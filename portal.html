@@ -327,7 +327,9 @@
   .lg-grid-txn{grid-template-columns:150px 1fr 1fr 1.4fr 130px}
   @media(max-width:900px){.lg-grid-txn{grid-template-columns:1fr 1fr}}
   .lg-txnbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 18px 6px}
-  .lg-txnbar input{flex:1;min-width:180px}
+  .lg-txnbar input{flex:1 1 260px;min-width:180px;width:auto}
+  .lg-txnbar .gs,.lg-txnbar select{flex:0 0 220px;width:220px}
+  .wo-sw{}
   .lg-txntot{margin-left:auto;display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
   .lg-txntot span:first-child{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
   .lg-txntot b{font-size:18px}
@@ -1016,6 +1018,7 @@
       </div>
       <div class="summary" id="lg_d_kpis"></div>
       <div class="card lg-taxsplit"><div class="ch">Taxed vs not taxed</div><div id="lg_d_taxsplit"></div></div>
+      <div class="card lg-taxsplit"><div class="ch">Write-offs vs personal expenses</div><div id="lg_d_wosplit"></div></div>
       <div class="card lg-pnl"><div class="ch">Profit &amp; Loss &middot; <span id="lg_pnl_month" style="color:var(--muted);font-weight:400"></span></div><div id="lg_d_pnl"></div></div>
     </div>
 
@@ -1034,8 +1037,9 @@
 
     <!-- ===== TRANSACTIONS (sheet-style revenue tracker) ===== -->
     <div id="lgTxn" style="display:none">
+      <div class="lg-seg" id="txnKindSeg" style="margin-bottom:12px"><button class="lg-segbtn on" data-txkind="income">Revenue transactions</button><button class="lg-segbtn" data-txkind="expense">Expense transactions</button></div>
       <div class="card lg-form">
-        <div class="ch">Add transaction</div>
+        <div class="ch" id="lg_t_title">Add revenue transaction</div>
         <div class="lg-grid lg-grid-txn">
           <div><label>Date</label><div class="dp"><input type="text" class="dpi" id="lg_t_date" placeholder="mm/dd/yyyy" autocomplete="off"><button type="button" class="dpbtn" tabindex="-1"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button></div></div>
           <div><label>Account</label><input type="text" id="lg_t_acct" list="lgAcctList" placeholder="BOA Checking" autocomplete="off"></div>
@@ -1590,28 +1594,34 @@
   const monthExpenses=(ym)=>expenses.filter(e=>monthOf(e.txn_date)===ym);
 
   function txnAccounts(){ const s={"BOA Checking":1}; expenses.forEach(e=>{ if(e.account) s[e.account]=1; }); return Object.keys(s).sort(); }
-  function renderTxn(){ if(!$("lg_t_body")) return; const types=revTypes();
+  const WO_DEFAULT={"Home Office":1,"Non-Recurring Supplies":1,"Reoccuring Supplies":1,"Technology":1,"AB Expenses":1};
+  let WRITEOFF=(function(){ try{ const v=JSON.parse(localStorage.getItem("lgWriteOff")||"null"); if(v&&typeof v==="object") return v; }catch(e){} return Object.assign({},WO_DEFAULT); })();
+  function expTypes(){ const s={}; (cats.expense||[]).forEach(c=>s[c]=1); expenses.forEach(e=>{ if((e.kind||"expense")==="expense"&&e.category) s[e.category]=1; }); return Object.keys(s).sort((a,b)=>a.localeCompare(b)); }
+  const txT=e=>txK==="income"?(e.source||"Other"):(e.category||"Uncategorized");
+  function renderTxn(){ if(!$("lg_t_body")) return; const INC=txK==="income"; const types=INC?revTypes():expTypes();
+    document.querySelectorAll("[data-txkind]").forEach(b=>b.classList.toggle("on",b.getAttribute("data-txkind")===txK)); $("lg_t_title").textContent=INC?"Add revenue transaction":"Add expense transaction"; $("lg_t_type").placeholder=INC?"Chaturbate":"Groceries";
     const tl=$("lgTypeList"), th=types.map(t=>'<option value="'+esc(t)+'">').join(""); if(tl._h!==th){ tl.innerHTML=th; tl._h=th; }
     const al=$("lgAcctList"), ah=txnAccounts().map(a=>'<option value="'+esc(a)+'">').join(""); if(al._h!==ah){ al.innerHTML=ah; al._h=ah; }
-    const fs=$("lg_t_ftype"), fh='<option value="all">All types</option>'+types.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join(""); if(fs._h!==fh){ fs.innerHTML=fh; fs._h=fh; fs.value=types.indexOf(txnType)>=0?txnType:"all"; txnType=fs.value; }
+    const fs=$("lg_t_ftype"), fh='<option value="all">All '+(INC?"revenue":"expense")+' types</option>'+types.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join(""); if(fs._h!==fh){ fs.innerHTML=fh; fs._h=fh; fs.value=types.indexOf(txnType)>=0?txnType:"all"; txnType=fs.value; }
     if(!$("lg_t_date").value) $("lg_t_date").value=isoToDisp(today); if(!$("lg_t_acct").value) $("lg_t_acct").value="BOA Checking";
-    let rows=expenses.filter(e=>(e.kind||"expense")==="income");
-    if(txnType!=="all") rows=rows.filter(e=>(e.source||"Other")===txnType);
-    if(txnQ) rows=rows.filter(e=>((e.notes||"")+" "+(e.source||"")+" "+(e.account||"")).toLowerCase().indexOf(txnQ)>=0);
+    let rows=expenses.filter(e=>(e.kind||"expense")===txK);
+    if(txnType!=="all") rows=rows.filter(e=>txT(e)===txnType);
+    if(txnQ) rows=rows.filter(e=>((e.notes||"")+" "+txT(e)+" "+(e.account||"")).toLowerCase().indexOf(txnQ)>=0);
     rows=rows.slice().sort((a,b)=>a.txn_date<b.txn_date?1:a.txn_date>b.txn_date?-1:((b.created_at||"")>(a.created_at||"")?1:-1));
     const tot=rows.reduce((a,e)=>a+Number(e.amount||0),0); $("lg_t_total").textContent=lgUSD(tot); $("lg_t_count").textContent=rows.length+" row"+(rows.length!==1?"s":"");
     if(!rows.length){ $("lg_t_body").innerHTML='<tr><td colspan="6" class="lg-empty">No transactions yet.</td></tr>'; return; }
     const col=t=>(OVCOLORS&&OVCOLORS[t])||"#8793AE";
-    $("lg_t_body").innerHTML=rows.map(e=>{ if(editingTxn2===String(e.id)) return '<tr class="lg-liverow"><td>'+dpField("etx2_date_"+e.id,e.txn_date)+'</td><td><input class="lg-rowinp" id="etx2_acct_'+e.id+'" list="lgAcctList" value="'+esc(e.account||"")+'"></td><td><input class="lg-rowinp" id="etx2_type_'+e.id+'" list="lgTypeList" value="'+esc(e.source||"")+'"></td><td><input class="lg-rowinp" id="etx2_notes_'+e.id+'" value="'+esc(e.notes||"")+'"></td><td class="num"><input class="lg-rowinp" id="etx2_amt_'+e.id+'" type="number" step="0.01" value="'+Number(e.amount)+'" style="width:110px;text-align:right"></td><td class="num"><button class="lg-edit" data-txsave="'+e.id+'">Save</button> <button class="lg-del" data-txcancel="'+e.id+'">Cancel</button></td></tr>';
-      return '<tr><td>'+isoToDisp(e.txn_date)+'</td><td>'+esc(e.account||"\u2014")+'</td><td><span class="ts-dot" style="display:inline-block;margin-right:8px;background:'+col(e.source||"Other")+'"></span>'+esc(e.source||"Other")+'</td><td class="lg-notes">'+esc(e.notes||"")+'</td><td class="num">'+lgUSD(e.amount)+'</td><td class="num"><button class="lg-edit" data-txedit="'+e.id+'">Edit</button> <button class="lg-del" data-txdel="'+e.id+'">Delete</button></td></tr>'; }).join("");
+    $("lg_t_body").innerHTML=rows.map(e=>{ if(editingTxn2===String(e.id)) return '<tr class="lg-liverow"><td>'+dpField("etx2_date_"+e.id,e.txn_date)+'</td><td><input class="lg-rowinp" id="etx2_acct_'+e.id+'" list="lgAcctList" value="'+esc(e.account||"")+'"></td><td><input class="lg-rowinp" id="etx2_type_'+e.id+'" list="lgTypeList" value="'+esc(txT(e))+'"></td><td><input class="lg-rowinp" id="etx2_notes_'+e.id+'" value="'+esc(e.notes||"")+'"></td><td class="num"><input class="lg-rowinp" id="etx2_amt_'+e.id+'" type="number" step="0.01" value="'+Number(e.amount)+'" style="width:110px;text-align:right"></td><td class="num"><button class="lg-edit" data-txsave="'+e.id+'">Save</button> <button class="lg-del" data-txcancel="'+e.id+'">Cancel</button></td></tr>';
+      return '<tr><td>'+isoToDisp(e.txn_date)+'</td><td>'+esc(e.account||"\u2014")+'</td><td><span class="ts-dot" style="display:inline-block;margin-right:8px;background:'+(INC?col(txT(e)):(WRITEOFF[txT(e)]?"#34D8A0":"#8793AE"))+'"></span>'+esc(txT(e))+'</td><td class="lg-notes">'+esc(e.notes||"")+'</td><td class="num">'+lgUSD(e.amount)+'</td><td class="num"><button class="lg-edit" data-txedit="'+e.id+'">Edit</button> <button class="lg-del" data-txdel="'+e.id+'">Delete</button></td></tr>'; }).join("");
     try{ attachAllDP($("lgTxn")); }catch(_){} }
   async function addTxn(){ const m=$("lg_t_msg"); const typ=($("lg_t_type").value||"").trim(), amt=parseFloat($("lg_t_amt").value);
     if(!typ){ m.className="msg err"; m.textContent="Pick or type a type."; return; } if(!amt){ m.className="msg err"; m.textContent="Enter an amount."; return; }
-    const known=revTypes().find(t=>t.toLowerCase()===typ.toLowerCase()); const src=known||typ;
-    const rec={ kind:"income", source:src, txn_date:dispToIso($("lg_t_date").value)||today, account:($("lg_t_acct").value||"").trim()||null, notes:($("lg_t_notes").value||"").trim()||null, amount:Math.round(amt*100)/100, category:null, brand:null };
+    const INC=txK==="income"; const known=(INC?revTypes():expTypes()).find(t=>t.toLowerCase()===typ.toLowerCase()); const src=known||typ;
+    const rec={ kind:txK, source:INC?src:null, category:INC?null:src, txn_date:dispToIso($("lg_t_date").value)||today, account:($("lg_t_acct").value||"").trim()||null, notes:($("lg_t_notes").value||"").trim()||null, amount:Math.round(amt*100)/100, brand:null };
+    if(!INC&&!known){ try{ await sb.from("ledger_categories").insert({ user_id:(me.ledgerUid||me.id), kind:"expense", name:src }); await fetchCats(); }catch(_){} }
     $("lg_t_add").disabled=true; m.className="msg info"; m.textContent="Saving\u2026"; const { error }=await sb.from("expenses").insert(rec); $("lg_t_add").disabled=false;
     if(error){ m.className="msg err"; m.textContent=error.message; return; }
-    $("lg_t_amt").value=""; $("lg_t_notes").value=""; m.className="msg ok"; m.textContent=src+" added"+(known?".":" \u2014 new tab created under Revenue."); await fetchExpenses(); renderAll(); renderTxn(); $("lg_t_amt").focus(); }
+    $("lg_t_amt").value=""; $("lg_t_notes").value=""; m.className="msg ok"; m.textContent=src+" added"+(known?".":(INC?" \u2014 new tab created under Revenue.":" \u2014 new expense type created.")); await fetchExpenses(); renderAll(); renderTxn(); $("lg_t_amt").focus(); }
   function renderAll(){ renderTokStatus(); renderPeriods(); renderDash(); renderSessions(); renderLiveCard(); renderExpenses(); renderSettings(); if($("lgRevTabs")){ renderRevTabs(); renderPf(); renderCbSummary(); renderRevSrc(); if($("lg_ov_line")&&lgTab==="rev"&&revSrc==="overview") renderRevOv(); } if(lgTab==="txn") renderTxn(); }
   function shiftMonth(dir){ const p=curMonth.split("-"); const d=new Date(+p[0], (+p[1])-1+dir, 1); curMonth=d.getFullYear()+"-"+pad2n(d.getMonth()+1); renderDash(); renderExpenses(); }
 
@@ -1635,11 +1645,11 @@
     const tx=expenses.filter(e=>e.txn_date>=ds&&e.txn_date<=de);
     const cashBySrc={}, giftBySrc={}; let cashInc=0, giftInc=0, untaxed=0; const cashDays={};
     tx.filter(e=>(e.kind||"expense")==="income").forEach(e=>{ const s=e.source||"Other", amt=Number(e.amount); if(NOTAX[s]) untaxed+=amt; if(NONCASH[s]){ giftBySrc[s]=(giftBySrc[s]||0)+amt; giftInc+=amt; } else { cashBySrc[s]=(cashBySrc[s]||0)+amt; cashInc+=amt; } cashDays[e.txn_date]=1; });
-    const expCat={}; let expTot=0; tx.filter(e=>(e.kind||"expense")==="expense").forEach(e=>{ const c=e.category||"Uncategorized"; expCat[c]=(expCat[c]||0)+Number(e.amount); expTot+=Number(e.amount); });
-    const cashRev=cashInc, totalRev=cashRev+giftInc, taxedRev=totalRev-untaxed, taxes=taxedRev*cfg.tax_rate, netAfterTax=totalRev-taxes, profit=totalRev-expTot, taxW=Math.max(0,taxedRev-expTot)*cfg.tax_rate, taxSaved=taxes-taxW, netInc=profit-taxW;
+    const expCat={}; let expTot=0, woTot=0; tx.filter(e=>(e.kind||"expense")==="expense").forEach(e=>{ const c=e.category||"Uncategorized"; expCat[c]=(expCat[c]||0)+Number(e.amount); expTot+=Number(e.amount); if(WRITEOFF[c]) woTot+=Number(e.amount); });
+    const cashRev=cashInc, totalRev=cashRev+giftInc, taxedRev=totalRev-untaxed, taxes=taxedRev*cfg.tax_rate, netAfterTax=totalRev-taxes, profit=totalRev-expTot, taxW=Math.max(0,taxedRev-woTot)*cfg.tax_rate, taxSaved=taxes-taxW, netInc=profit-taxW;
     const workDays=Object.keys(sessDaysSet).length;
     const revDaysSet={}; Object.keys(sessDaysSet).forEach(d=>revDaysSet[d]=1); Object.keys(cashDays).forEach(d=>revDaysSet[d]=1);
-    return { tokens, tokRev, mins, workDays, revDays:Object.keys(revDaysSet).length, cashBySrc, giftBySrc, cashInc, giftInc, expCat, expTot, cashRev, totalRev, untaxed, taxedRev, taxes, netAfterTax, profit, taxW, taxSaved, netInc };
+    return { tokens, tokRev, mins, workDays, revDays:Object.keys(revDaysSet).length, cashBySrc, giftBySrc, cashInc, giftInc, expCat, expTot, woTot, cashRev, totalRev, untaxed, taxedRev, taxes, netAfterTax, profit, taxW, taxSaved, netInc };
   }
   function monthsBetween(ds,de){ const out=[]; let y=+ds.slice(0,4), m=+ds.slice(5,7); const ey=+de.slice(0,4), em=+de.slice(5,7); for(let g=0; g<600; g++){ out.push(y+"-"+pad2n(m)); if(y===ey&&m===em) break; m++; if(m>12){ m=1; y++; } } return out; }
   function monthWindow(ym,ds,de){ const y=+ym.slice(0,4), m=+ym.slice(5,7); const first=ym+"-01"; const last=ym+"-"+pad2n(new Date(y,m,0).getDate()); return [first<ds?ds:first, last>de?de:last]; }
@@ -1662,6 +1672,12 @@
       if(all<=0){ if(we>=ds&&we<=de) tot+=amt; return; }
       for(const d in byDay){ if(d>=ds&&d<=de) tot+=amt*byDay[d]/all; } });
     return tot; }
+  function renderWoSplit(M){ const el=$("lg_d_wosplit"); if(!el) return; const keys=Object.keys(M.expCat).sort((a,b)=>M.expCat[b]-M.expCat[a]); let tW=0,tP=0; const r=cfg.tax_rate;
+    let h='<div class="ts-rows">'; keys.forEach(k=>{ const on=!!WRITEOFF[k], v=M.expCat[k]; if(on) tW+=v; else tP+=v; h+='<div class="ts-row'+(on?'':' off')+'"><span class="ts-dot" style="background:'+(on?"#34D8A0":"#8793AE")+'"></span><span class="ts-name">'+esc(k)+'</span><span class="ts-amt">'+lgUSD(v)+'</span><button type="button" class="ts-sw'+(on?' on':'')+'" data-wok="'+esc(k)+'"><span></span></button><span class="ts-lbl">'+(on?'Write-off':'Personal')+'</span><span class="ts-tax">'+(on?'saves '+lgUSD(v*r):'\u2014')+'</span></div>'; });
+    if(!keys.length) h+='<div class="lg-muted">No expenses in this range</div>';
+    h+='</div><div class="ts-foot"><div><span class="ts-k">Write-offs</span><b>'+lgUSD(tW)+'</b><span class="ts-k">saves ~'+lgUSD(tW*r)+' in tax</span></div><div><span class="ts-k">Personal</span><b>'+lgUSD(tP)+'</b><span class="ts-k">no tax effect</span></div></div>';
+    el.innerHTML=h; }
+  document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-wok]"); if(!b) return; const k=b.getAttribute("data-wok"); if(WRITEOFF[k]) delete WRITEOFF[k]; else WRITEOFF[k]=1; try{ localStorage.setItem("lgWriteOff",JSON.stringify(WRITEOFF)); }catch(_){} renderDash(); });
   function renderTaxSplit(M){ const el=$("lg_d_taxsplit"); if(!el) return; const amt={}; Object.keys(M.cashBySrc).forEach(k=>amt[k]=(amt[k]||0)+M.cashBySrc[k]); Object.keys(M.giftBySrc).forEach(k=>amt[k]=(amt[k]||0)+M.giftBySrc[k]);
     const keys=Object.keys(amt).sort((a,b)=>amt[b]-amt[a]); let tT=0,tN=0; const r=cfg.tax_rate, col=k=>(typeof OVCOLORS!=="undefined"&&OVCOLORS[k])||"#8793AE";
     let h='<div class="ts-rows">'; keys.forEach(k=>{ const off=!!NOTAX[k], v=amt[k]; if(off) tN+=v; else tT+=v; h+='<div class="ts-row'+(off?' off':'')+'"><span class="ts-dot" style="background:'+col(k)+'"></span><span class="ts-name">'+esc(k)+'</span><span class="ts-amt">'+lgUSD(v)+'</span><button type="button" class="ts-sw'+(off?'':' on')+'" data-tsk="'+esc(k)+'"><span></span></button><span class="ts-lbl">'+(off?'Not taxed':'Taxed')+'</span><span class="ts-tax">'+(off?'\u2014':lgUSD(v*r))+'</span></div>'; });
@@ -1674,8 +1690,8 @@
     const pb=pfBounds(), ds=pb[0], de=pb[1];
     const yms=monthsBetween(ds,de), multi=yms.length>1;
     const M=calcMetrics(ds,de);
-    $("lg_d_kpis").innerHTML=kpi("Revenue",lgUSD(M.totalRev),multi?pfRangeLabel():"","grad")+kpi("Taxes after write-offs",lgUSD(M.taxW),lgUSD(M.taxes)+" before write-offs","warn")+kpi("Net",lgUSD(M.netInc),"after write-offs & taxes","mint")+kpi("Write-offs",lgUSD(M.expTot),"saves "+lgUSD(M.taxSaved)+" in tax");
-    renderTaxSplit(M);
+    $("lg_d_kpis").innerHTML=kpi("Revenue",lgUSD(M.totalRev),multi?pfRangeLabel():"","grad")+kpi("Taxes after write-offs",lgUSD(M.taxW),lgUSD(M.taxes)+" before write-offs","warn")+kpi("Net",lgUSD(M.netInc),"after write-offs & taxes","mint")+kpi("Write-offs",lgUSD(M.woTot),"saves "+lgUSD(M.taxSaved)+" in tax");
+    renderTaxSplit(M); try{ renderWoSplit(M); }catch(_){}
     { const hrs=M.mins/60, endD=de<today?de:today, span=Math.max(1,Math.round((new Date(endD+"T00:00:00")-new Date(ds+"T00:00:00"))/86400000)+1), pctD=Math.round(M.workDays/span*100);
       $("lg_d_avg").innerHTML=kpi("Days worked",String(M.workDays),"of "+span+" days \u00b7 "+pctD+"%","grad")
         +kpi("Avg hours / day",M.workDays?(hrs/M.workDays).toFixed(1)+"h":"\u2014","on days worked")
@@ -1708,7 +1724,7 @@
     body+=row('<span class="lg-muted">Not taxed ('+esc(notaxLbl())+')</span>',m=>'<span class="lg-muted">'+lgUSD(m.untaxed)+'</span>');
     body+=row('<span class="lg-muted">Tax before write-offs ('+pct+' of taxed revenue)</span>',m=>'<span class="lg-muted">'+lgUSD(m.taxes)+'</span>');
     body+=row('<span class="lg-muted">Tax saved by write-offs</span>',m=>'<span class="lg-muted" style="color:var(--mint)">'+lgUSD(m.taxSaved)+'</span>');
-    body+=row("Est. set-aside — after write-offs ("+pct+" of taxed revenue less expenses)",m=>"\u2212"+lgUSD(m.taxW),"","pnl-taxamt");
+    body+=row("Est. set-aside — after write-offs ("+pct+" of taxed revenue less write-offs)",m=>"\u2212"+lgUSD(m.taxW),"","pnl-taxamt");
     body+=row("Net income",m=>lgUSD(m.netInc),"pnl-trnet");
     if(anyGift){
       body+=row("Less: non-cash gifts",m=>"\u2212"+lgUSD(m.giftInc),"pnl-trrecon","pnl-taxamt");
@@ -2269,7 +2285,7 @@
   }
   let sessTokDetail={}, sheetId=null, sheetMode="pulse", sheetRes="auto";
   let txnKind="expense", txnSort={col:"date",dir:"desc"}, sessSort=null, editingTxn=null, cats={expense:[],income:[]}, sessView="sessions", statMode="avg", tipBucket="all", tipRows=[], tipBusy=false, tipErr=null, tipKey=null, tipSeq=0, tipMore=0, tipSum=null;
-  let camMode=false, camSub="chaturbate", editingTxn2=null, txnQ="", txnType="all";
+  let camMode=false, camSub="chaturbate", editingTxn2=null, txnQ="", txnType="all", txK="income";
   let revSrc="overview", revSort={col:"date",dir:"desc"}, editingRev=null, ovType="all", ovRange={preset:"all",start:null,end:null}, revRange={preset:"all",start:null,end:null}, ovSegs=[], ovChart=null, pf={gran:"monthly",startKey:null,endKey:null,followLatest:true};
   // When the day/month rolls over with the page open, move "today" forward and refresh — no hard reload needed.
   function lgDayCheck(){ const t=localYmd(); if(t===today) return; today=t; try{ renderPf(); renderAll(); }catch(e){} try{ bgRefresh(); }catch(e){} }
@@ -2463,11 +2479,12 @@
     ["lg_t_amt","lg_t_notes"].forEach(id=>$(id).addEventListener("keydown",e=>{ if(e.key==="Enter") addTxn(); }));
     $("lg_t_q").addEventListener("input",()=>{ txnQ=$("lg_t_q").value.trim().toLowerCase(); renderTxn(); });
     $("lg_t_ftype").addEventListener("change",()=>{ txnType=$("lg_t_ftype").value; renderTxn(); });
+    $("txnKindSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-txkind]"); if(!b) return; txK=b.getAttribute("data-txkind"); txnType="all"; editingTxn2=null; $("lg_t_type").value=""; renderTxn(); });
     $("lg_t_body").addEventListener("click",async e=>{ const ed=e.target.closest("[data-txedit]"), sv=e.target.closest("[data-txsave]"), cn=e.target.closest("[data-txcancel]"), dl=e.target.closest("[data-txdel]");
       if(ed){ editingTxn2=ed.getAttribute("data-txedit"); renderTxn(); }
       else if(cn){ editingTxn2=null; renderTxn(); }
       else if(dl){ delLg("expenses",dl.getAttribute("data-txdel"),async()=>{ editingTxn2=null; await fetchExpenses(); renderAll(); renderTxn(); }); }
-      else if(sv){ const id=sv.getAttribute("data-txsave"); const typ=($("etx2_type_"+id).value||"").trim(); const rec={ txn_date:dispToIso($("etx2_date_"+id).value)||today, account:($("etx2_acct_"+id).value||"").trim()||null, source:typ||"Other", notes:($("etx2_notes_"+id).value||"").trim()||null, amount:parseFloat($("etx2_amt_"+id).value)||0 }; const { error }=await sb.from("expenses").update(rec).eq("id",id); if(error){ alert(error.message); return; } editingTxn2=null; await fetchExpenses(); renderAll(); renderTxn(); } });
+      else if(sv){ const id=sv.getAttribute("data-txsave"); const typ=($("etx2_type_"+id).value||"").trim(); const rec={ txn_date:dispToIso($("etx2_date_"+id).value)||today, account:($("etx2_acct_"+id).value||"").trim()||null, [txK==="income"?"source":"category"]:typ||(txK==="income"?"Other":"Uncategorized"), notes:($("etx2_notes_"+id).value||"").trim()||null, amount:parseFloat($("etx2_amt_"+id).value)||0 }; const { error }=await sb.from("expenses").update(rec).eq("id",id); if(error){ alert(error.message); return; } editingTxn2=null; await fetchExpenses(); renderAll(); renderTxn(); } });
     $("lg_ov_type").addEventListener("change",()=>{ ovType=$("lg_ov_type").value; renderRevOv(); });
     $("lg_ov_gran").addEventListener("change",()=>{ ovGran=$("lg_ov_gran").value; try{ localStorage.setItem("lgOvGran",ovGran); }catch(_){} renderRevOv(); });
     (function(){ const box=$("lg_ov_donut"); if(!box) return;
