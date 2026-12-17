@@ -864,6 +864,15 @@
   #lg_d_pnl tr.pnl-item,#lg_d_pnl tr.pnl-grp{cursor:default!important}
   #lg_d_pnl .pnl-car{cursor:pointer}
   #lg_d_pnl .pnl-car:hover{color:var(--text)!important;border-color:rgba(110,139,255,.6)!important;background:rgba(110,139,255,.2)!important}
+  @media(min-width:1100px){
+    .card.lg-pnl{overflow:visible}
+    .lg-pnl .pnl-scroll{overflow:visible}
+    .lg-pnl .pnl-head{position:sticky;top:0;z-index:7;background:var(--panel);padding:12px 0 8px;margin-top:-12px;box-shadow:-20px 0 0 var(--panel),20px 0 0 var(--panel)}
+    .lg-pnl .pnl-tbl thead th{position:sticky;top:var(--pnlh,52px);z-index:6;background:var(--panel);box-shadow:0 1px 0 var(--line)}
+    .lg-pnl .pnl-tbl thead th:first-child{z-index:8;background:var(--panel);box-shadow:-20px 0 0 var(--panel),0 1px 0 var(--line)}
+    .lg-pnl .pnl-tbl thead th:last-child{box-shadow:20px 0 0 var(--panel),0 1px 0 var(--line)}
+    .lg-pnl .pnl-tbl thead .pnl-tot{background:linear-gradient(rgba(110,139,255,.06),rgba(110,139,255,.06)),var(--panel)}
+  }
   .pnl-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
   .pnl-head .ch{margin:0}
   .pnl-tools{display:flex;gap:6px}
@@ -1988,7 +1997,7 @@
     let out='<div class="pnl-scroll"><table class="pnl-tbl"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>';
     if(M.giftInc>0) out+='<div class="pnl-note">Includes '+lgUSD(M.giftInc)+' in gifts (not taxed in this app).</div>';
     const card=$("lg_d_pnl").closest(".lg-pnl"); if(card) card.classList.toggle("pnl-wide",multi);
-    $("lg_d_pnl").innerHTML=out; try{ pnlDcol(); }catch(_){} try{ pnlHeat(); }catch(_){}
+    $("lg_d_pnl").innerHTML=out; try{ const ph=card&&card.querySelector(".pnl-head"); if(ph) card.style.setProperty("--pnlh",ph.offsetHeight+"px"); }catch(_){} try{ pnlDcol(); }catch(_){} try{ pnlHeat(); }catch(_){}
   }
 
 
