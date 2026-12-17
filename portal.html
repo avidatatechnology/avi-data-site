@@ -1279,7 +1279,7 @@
     try{ const { data }=await sb.from("profiles").select("role,company_name,client_id").eq("id",session.user.id).maybeSingle(); if(data){ role=data.role||"client"; if(data.company_name) name=data.company_name; me_client_id=data.client_id||session.user.id; } }catch(e){}
     me={ id:session.user.id, email:session.user.email, role, name, clientId:(typeof me_client_id!=="undefined"&&me_client_id)?me_client_id:session.user.id };
     $("who").textContent=name;
-    if(role==="special"){ $("navPrimaryLabel").textContent="Ledger"; show($("adminView"),false); show($("clientView"),false); show($("clientPage"),false); show($("projectPage"),false); show($("specialView"),true); loadSpecial(); }
+    if(role==="special"){ $("navPrimaryLabel").textContent="Ledger"; show($("adminView"),false); show($("clientView"),false); show($("clientPage"),false); show($("projectPage"),false); show($("specialView"),true); me.ledgerUid=me.id; (async()=>{ try{ const r=await sb.rpc("ledger_uid"); if(r&&r.data) me.ledgerUid=r.data; }catch(_){} loadSpecial(); })(); }
     else if(role==="admin"){ $("navPrimaryLabel").textContent="Dashboard"; show($("specialView"),false); show($("clientView"),false); adminShow("dash"); loadAdmin(); }
     else { $("navPrimaryLabel").textContent="My account"; show($("adminView"),false); show($("specialView"),false); show($("clientPage"),false); show($("projectPage"),false); show($("clientView"),true); $("greeting").textContent="Welcome, "+name; loadClient(); }
   }
@@ -1392,7 +1392,7 @@
     if(document.body) start(); else document.addEventListener("DOMContentLoaded",start);
   })();
   function pickMonth(){ const months=sessions.map(s=>monthOf(s.session_date)).filter(Boolean).sort(); curMonth = months.length ? months[months.length-1] : today.slice(0,7); }
-  function lgCacheKey(){ return (me&&me.id)?"lgCache_"+me.id:null; }
+  function lgCacheKey(){ return (me&&me.id)?"lgCache_"+(me.ledgerUid||me.id):null; }
   function writeLgCache(){ const k=lgCacheKey(); if(!k) return; try{ localStorage.setItem(k,JSON.stringify({cfg,sessions,expenses,sessTok,dailyTok,offDaily,offDay,giftRows,cats,dataAsOf})); }catch(e){} }
   function readLgCache(){ const k=lgCacheKey(); if(!k) return false; try{ const c=JSON.parse(localStorage.getItem(k)||"null"); if(!c||!Array.isArray(c.sessions)) return false; cfg=c.cfg||cfg; sessions=c.sessions; expenses=c.expenses||[]; sessTok=c.sessTok||{}; dailyTok=c.dailyTok||[]; offDaily=c.offDaily||[]; offDay=c.offDay||{}; giftRows=c.giftRows||[]; cats=c.cats||cats; dataAsOf=c.dataAsOf||null; return true; }catch(e){ return false; } }
   function clearLgCache(){ try{ Object.keys(localStorage).forEach(k=>{ if(k.indexOf("lgCache_")===0) localStorage.removeItem(k); }); }catch(e){} }
@@ -2112,7 +2112,7 @@
   function renderRevViews(){ syncRrFilters(); renderCbSummary(); renderSessions(); renderRevSrc(); }
   function txnRows(){ return expenses.filter(e=>(e.kind||"expense")===txnKind); }
   function renderCatMgr(){ const list=(cats[txnKind]||[]); $("lg_cat_list").innerHTML=list.length?list.map(c=>'<span class="lg-catchip">'+esc(c)+'<button data-catdel="'+esc(c)+'" title="Remove">&times;</button></span>').join(""):'<span class="lg-muted">No categories yet \u2014 add one below.</span>'; }
-  async function addCategory(){ const name=$("lg_cat_new").value.trim(); if(!name) return; const { error }=await sb.from("ledger_categories").insert({ user_id:me.id, kind:txnKind, name }); if(error && !/duplicate|unique/i.test(error.message||"")){ alert(error.message); return; } $("lg_cat_new").value=""; await fetchCats(); renderExpenses(); }
+  async function addCategory(){ const name=$("lg_cat_new").value.trim(); if(!name) return; const { error }=await sb.from("ledger_categories").insert({ user_id:(me.ledgerUid||me.id), kind:txnKind, name }); if(error && !/duplicate|unique/i.test(error.message||"")){ alert(error.message); return; } $("lg_cat_new").value=""; await fetchCats(); renderExpenses(); }
   async function removeCategory(name){ if(!confirm('Remove category "'+name+'"? Existing entries keep their text.')) return; await sb.from("ledger_categories").delete().eq("kind",txnKind).eq("name",name); await fetchCats(); renderExpenses(); }
   function updateSortArrows(tableId,st,attr){ const t=$(tableId); if(!t) return; t.querySelectorAll("th["+attr+"]").forEach(th=>{ const a=th.querySelector(".lg-arrow"); if(a) a.remove(); if(st && st.col===th.getAttribute(attr)){ const s=document.createElement("span"); s.className="lg-arrow"; s.textContent=st.dir==="asc"?" \u25b2":" \u25bc"; th.appendChild(s); } }); }
   async function saveTxn(id){ const rec={ txn_date:dispToIso($("etx_date_"+id).value)||today, account:($("etx_acct_"+id).value||"").trim()||null, category:($("etx_cat_"+id).value||"").trim()||null, notes:($("etx_notes_"+id).value||"").trim()||null, amount:parseFloat($("etx_amt_"+id).value)||0 }; const { error }=await sb.from("expenses").update(rec).eq("id",id); if(error){ alert(error.message); return; } editingTxn=null; await fetchExpenses(); renderAll(); }
@@ -2169,7 +2169,7 @@
   async function saveCfg(){
     const rate=parseFloat($("lg_cfg_rate").value)||0, tax=(parseFloat($("lg_cfg_tax").value)||0)/100, gr=parseFloat(($("lg_cfg_goalrev").value||"").replace(/[^0-9.]/g,""))||0, gd=parseFloat(($("lg_cfg_goalday").value||"").replace(/[^0-9.]/g,""))||0, wd=parseFloat($("lg_cfg_workdays").value)||20; const gt=rate>0?Math.round(gr/rate):0; const scr=$("lg_cfg_scrate")?(parseFloat($("lg_cfg_scrate").value)||0):(cfg.sc_token_rate||0.05);
     const m=$("lg_cfg_msg"); $("lg_cfg_save").disabled=true; m.className="msg info"; m.textContent="Saving…";
-    const { error }=await sb.from("ledger_config").upsert({ user_id:me.id, token_rate:rate, tax_rate:tax, goal_revenue:gr, goal_tokens:gt, goal_revenue_daily:gd, goal_workdays:wd, sc_token_rate:scr },{ onConflict:"user_id" });
+    const { error }=await sb.from("ledger_config").upsert({ user_id:(me.ledgerUid||me.id), token_rate:rate, tax_rate:tax, goal_revenue:gr, goal_tokens:gt, goal_revenue_daily:gd, goal_workdays:wd, sc_token_rate:scr },{ onConflict:"user_id" });
     $("lg_cfg_save").disabled=false; if(error){ m.className="msg err"; m.textContent=error.message; return; }
     const scChanged=Math.abs((cfg.sc_token_rate||0)-scr)>1e-9;
     cfg={token_rate:rate,tax_rate:tax,goal_revenue:gr,goal_tokens:gt,goal_revenue_daily:gd,goal_workdays:wd,sc_token_rate:scr};
@@ -2336,7 +2336,7 @@
     if(typeof Papa==="undefined"){ m.className="msg err"; m.textContent="CSV parser not loaded — refresh and try again."; return; }
     m.className="msg info"; m.textContent="Reading "+list.length+" file"+(list.length>1?"s":"")+"…";
     let raw=[]; for(let i=0;i<list.length;i++){ raw=raw.concat(await parseOne(list[i])); }
-    let rows=raw.map(r=>{ const ts=(r["Timestamp"]||"").trim(); const ch=parseInt(String(r["Token change"]!=null?r["Token change"]:"").replace(/[^\-0-9]/g,""),10); if(!ts||isNaN(ch)) return null; const un=pickCol(r,["user","username","from user","from","tipper"]); const nt=pickCol(r,["note","message","notes","comment"]); return { user_id:me.id, raw: ts.replace(" ","T"), ts: cbToLA(ts), token_change: ch, ttype:(r["Transaction type"]||"").slice(0,60), username: un?un.slice(0,80):null, note: nt?nt.slice(0,500):null }; }).filter(Boolean);
+    let rows=raw.map(r=>{ const ts=(r["Timestamp"]||"").trim(); const ch=parseInt(String(r["Token change"]!=null?r["Token change"]:"").replace(/[^\-0-9]/g,""),10); if(!ts||isNaN(ch)) return null; const un=pickCol(r,["user","username","from user","from","tipper"]); const nt=pickCol(r,["note","message","notes","comment"]); return { user_id:(me.ledgerUid||me.id), raw: ts.replace(" ","T"), ts: cbToLA(ts), token_change: ch, ttype:(r["Transaction type"]||"").slice(0,60), username: un?un.slice(0,80):null, note: nt?nt.slice(0,500):null }; }).filter(Boolean);
     if(!rows.length){ m.className="msg err"; m.textContent="No rows found — is this the token export (Timestamp / Token change …)?"; return; }
     // Income only: tips sent, cash-outs and tokens spent in other rooms aren't revenue.
     // Tips already marked as gifts are left alone so the upload doesn't undo them.
