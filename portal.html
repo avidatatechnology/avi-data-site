@@ -1111,6 +1111,21 @@
   .lg-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:9500;padding:10px 16px;border-radius:12px;font:600 13px var(--fb);color:var(--text);background:rgba(20,26,42,.95);border:1px solid rgba(52,216,160,.45);box-shadow:0 12px 30px rgba(0,0,0,.5);transition:opacity .25s,transform .25s;max-width:min(560px,92vw);text-align:center}
   .lg-toast.bad{border-color:rgba(242,96,125,.6);color:#ffd9e0}
   .lg-toast.show{opacity:1;transform:translate(-50%,0)}
+  .dd-card:not(.dd-all) .dd-bar:nth-of-type(n+10){display:none}
+  .dd-more{width:100%;margin-top:4px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:var(--brand-2);font:600 12.5px var(--fb);padding:9px;border-radius:10px;cursor:pointer}
+  .dd-more span{color:var(--muted-2);font-weight:500}
+  .dd-more:hover{border-color:rgba(110,139,255,.45)}
+  .dd-grid{align-items:stretch}
+  .dd-side{contain:size;min-height:0}
+  .dd-side .dd-card{display:flex;flex-direction:column;min-height:0}
+  .dd-side .dd-where{flex:1 1 0}
+  .dd-side .dd-mem{flex:0 1 auto;max-height:50%}
+  .dd-side .dd-where:only-child,.dd-side .dd-mem:only-child{flex:1 1 0;max-height:none}
+  .dd-list{overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1 1 auto;padding-right:6px;margin-right:-6px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
+  @media(max-width:900px){ .dd-side{contain:none} .dd-side .dd-where .dd-list{max-height:380px} .dd-side .dd-mem{max-height:none} }
+  .dd-sort{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:var(--muted);font:600 11.5px var(--fb);padding:5px 10px;border-radius:8px;cursor:pointer}
+  .dd-sort:hover{color:var(--text);border-color:rgba(110,139,255,.45)}
+  @media(max-width:700px){ #lgTxn .lg-txnbar{display:grid;grid-template-columns:1fr 1fr;gap:8px} #lgTxn .lg-txnbar #lg_t_q,#lgTxn .lg-txnbar .lg-txntot{grid-column:1/-1} #lgTxn .lg-txnbar select{width:100%;min-width:0} }
   /* ===== Mobile & tablet pass (Finances) ===== */
   #lg_t_table tr.lg-txedit td{vertical-align:middle}
   #lg_t_table tr.lg-txedit .lg-rowinp{width:100%;min-width:0;box-sizing:border-box}
@@ -1408,7 +1423,7 @@
         <div class="lg-actions"><button class="btn" id="lg_t_add" style="width:auto">Add</button><span class="msg" id="lg_t_msg"></span></div>
       </div>
       <div class="card lg-tablecard">
-        <div class="lg-txnbar"><input type="text" id="lg_t_q" placeholder="Search notes, type, account…" autocomplete="off"><select id="lg_t_ftype" class="lg-ovsel"><option value="all">All types</option></select><div class="lg-txntot"><span>Total</span><b id="lg_t_total">$0.00</b><span id="lg_t_count" class="lg-muted"></span></div></div>
+        <div class="lg-txnbar"><input type="text" id="lg_t_q" placeholder="Search notes, type, account…" autocomplete="off"><select id="lg_t_facct" class="lg-ovsel"><option value="all">All accounts</option></select><select id="lg_t_ftype" class="lg-ovsel"><option value="all">All types</option></select><div class="lg-txntot"><span>Total</span><b id="lg_t_total">$0.00</b><span id="lg_t_count" class="lg-muted"></span></div></div>
         <div class="lg-scroll"><table class="lgt" id="lg_t_table"><thead><tr><th>Date</th><th>Account</th><th>Type</th><th>Notes</th><th class="num">Amount</th><th></th></tr></thead><tbody id="lg_t_body"></tbody></table></div>
       </div>
     </div>
@@ -1974,13 +1989,15 @@
     const fs=$("lg_t_ftype"), fh='<option value="all">All '+(INC?"revenue":"expense")+' types</option>'+types.map(t=>'<option value="'+esc(t)+'">'+esc(t)+'</option>').join(""); if(fs._h!==fh){ fs.innerHTML=fh; fs._h=fh; fs.value=types.indexOf(txnType)>=0?txnType:"all"; txnType=fs.value; }
     if(!$("lg_t_date").value) $("lg_t_date").value=isoToDisp(today); if(!$("lg_t_acct").value) $("lg_t_acct").value="BOA Checking";
     const _pb=pfBounds(); let rows=expenses.filter(e=>(e.kind||"expense")===txK&&e.txn_date>=_pb[0]&&e.txn_date<=_pb[1]);
+    { const fa=$("lg_t_facct"), accts=[...new Set(expenses.filter(e=>(e.kind||"expense")===txK).map(e=>e.account).filter(Boolean))].sort(); const ah='<option value="all">All accounts</option>'+accts.map(a=>'<option value="'+esc(a)+'">'+esc(a)+'</option>').join(""); if(fa._h!==ah){ fa.innerHTML=ah; fa._h=ah; fa.value=accts.indexOf(txnAcct)>=0?txnAcct:"all"; txnAcct=fa.value; } }
+    if(txnAcct!=="all") rows=rows.filter(e=>(e.account||"")===txnAcct);
     if(txnType!=="all") rows=rows.filter(e=>txT(e)===txnType);
     if(txnQ) rows=rows.filter(e=>((e.notes||"")+" "+txT(e)+" "+(e.account||"")).toLowerCase().indexOf(txnQ)>=0);
     rows=rows.slice().sort((a,b)=>a.txn_date<b.txn_date?1:a.txn_date>b.txn_date?-1:((b.created_at||"")>(a.created_at||"")?1:-1));
     const tot=rows.reduce((a,e)=>a+Number(e.amount||0),0); $("lg_t_total").textContent=lgUSD(tot); $("lg_t_count").textContent=rows.length+" row"+(rows.length!==1?"s":"");
     if(!rows.length){ $("lg_t_body").innerHTML='<tr><td colspan="6" class="lg-empty">No transactions in '+esc(pfRangeLabel())+'.</td></tr>'; return; }
     const col=t=>(OVCOLORS&&OVCOLORS[t])||"#8793AE";
-    { const key=txK+"|"+txnType+"|"+txnQ+"|"+_pb[0]+"|"+_pb[1]; if(window._txKey!==key){ window._txKey=key; window._txLim=100; editingTxn2=null; } }
+    { const key=txK+"|"+txnType+"|"+txnAcct+"|"+txnQ+"|"+_pb[0]+"|"+_pb[1]; if(window._txKey!==key){ window._txKey=key; window._txLim=100; editingTxn2=null; } }
     const allN=rows.length, lim=window._txLim||100; if(rows.length>lim) rows=rows.slice(0,lim);
     $("lg_t_body").innerHTML=rows.map(e=>{ if(editingTxn2===String(e.id)) return '<tr class="lg-liverow lg-txedit"><td>'+dpField("etx2_date_"+e.id,e.txn_date)+'</td><td><input class="lg-rowinp" id="etx2_acct_'+e.id+'" data-combo="lgAcctList" value="'+esc(e.account||"")+'"></td><td><input class="lg-rowinp" id="etx2_type_'+e.id+'" data-combo="lgTypeList" value="'+esc(txT(e))+'"></td><td><input class="lg-rowinp" id="etx2_notes_'+e.id+'" value="'+esc(e.notes||"")+'"></td><td class="num"><input class="lg-rowinp" id="etx2_amt_'+e.id+'" type="number" step="0.01" value="'+Number(e.amount)+'" style="width:110px;text-align:right"></td><td class="num"><button class="lg-edit" data-txsave="'+e.id+'">Save</button> <button class="lg-del" data-txcancel="'+e.id+'">Cancel</button></td></tr>';
       return '<tr class="lg-txrow"><td class="tx-d" data-acct="'+esc(e.account?" \u00b7 "+e.account:"")+'">'+isoToDisp(e.txn_date)+'</td><td class="tx-a">'+esc(e.account||"\u2014")+'</td><td class="tx-t"><span class="ts-dot" style="display:inline-block;margin-right:8px;background:'+(INC?col(txT(e)):(WRITEOFF[txT(e)]?"#34D8A0":"#8793AE"))+'"></span>'+esc(txT(e))+'</td><td class="lg-notes tx-n">'+esc(e.notes||"")+'</td><td class="num tx-m">'+lgUSD(e.amount)+'</td><td class="num tx-x"><button class="lg-edit" data-txedit="'+e.id+'">Edit</button> <button class="lg-del" data-txdel="'+e.id+'">Delete</button></td></tr>'; }).join("")+(allN>lim?'<tr class="lg-txmore"><td colspan="6"><button type="button" class="lg-txmore-btn" data-txmore="1">Show '+Math.min(100,allN-lim)+' more <span>('+(allN-lim)+' left)</span></button></td></tr>':'');
@@ -2631,9 +2648,9 @@
     const peakI=vals.indexOf(Math.max(...vals,0));
     const kpi2=(l,v,s)=>"<div class='dd-k'><span>"+l+"</span><b>"+v+"</b>"+(s?"<em>"+s+"</em>":"")+"</div>";
     const byN={}; rows.forEach(e=>{ const n=String(e.notes||"").trim()||"(no note)"; byN[n]=(byN[n]||0)+Number(e.amount||0); });
-    const tops=Object.keys(byN).sort((a,b)=>byN[b]-byN[a]).slice(0,8), tmax=tops.length?byN[tops[0]]:1;
+    const topsAll=Object.keys(byN).sort((a,b)=>byN[b]-byN[a]), tops=topsAll, tmax=tops.length?byN[tops[0]]:1;
     const barList=(items,valf,maxv)=>items.map(n=>"<div class='dd-bar'><div class='dd-bl'><span>"+esc(n)+"</span><b>"+lgUSD(valf(n))+"</b></div><div class='dd-bt'><i style='width:"+Math.max(2,valf(n)/maxv*100).toFixed(1)+"%;background:"+color+"'></i></div></div>").join("");
-    let memHtml=""; if(members.length>1){ const bym={}; rows.forEach(e=>{ const k=rawKey(e); bym[k]=(bym[k]||0)+Number(e.amount||0); }); const ms=Object.keys(bym).sort((a,b)=>bym[b]-bym[a]); memHtml="<div class='dd-card'><div class='dd-h'>In this group</div>"+barList(ms,k=>bym[k],bym[ms[0]]||1)+"</div>"; }
+    let memHtml=""; if(members.length>1){ const bym={}; rows.forEach(e=>{ const k=rawKey(e); bym[k]=(bym[k]||0)+Number(e.amount||0); }); const ms=Object.keys(bym).sort((a,b)=>bym[b]-bym[a]); memHtml="<div class='dd-card dd-mem'><div class='dd-h'>In this group</div><div class='dd-list'>"+barList(ms,k=>bym[k],bym[ms[0]]||1)+"</div></div>"; }
     const nameAmt=Object.keys(byN).filter(n=>set[n]||n===key).reduce((a,n)=>a+byN[n],0);
     const whereRedundant=tops.length>0&&(tot>0&&nameAmt/tot>0.8)&&(memHtml||tops.length<=1);
     const radar=yms.length>=3?ddRadar(yms.map(mlab),vals,avg,color):"<div class='lg-muted' style='padding:40px 0;text-align:center'>Pick a range of 3+ months to see the web.</div>";
@@ -2641,11 +2658,12 @@
     const h="<div class='dd'><div class='dd-hd'><div><div class='dd-eye'>"+(K?"Expense":"Revenue")+(members.length?" group":" type")+" · "+esc(pfRangeLabel())+"</div><div class='dd-t'><span class='dd-dot' style='background:"+color+"'></span>"+esc(key)+"</div></div><button type='button' class='ptm-x' data-ddclose>\u00D7</button></div>"
       +"<div class='dd-body'><div class='dd-kpis'>"+kpi2("Total",lgUSD(tot),"")+kpi2("Avg / month",lgUSD(avg),yms.length+" months")+kpi2("Share",(grand?(tot/grand*100).toFixed(1):"0")+"%","of all "+(K?"expenses":"revenue"))+kpi2("Peak month",vals.length?mlab(yms[peakI]):"\u2014",vals.length?lgUSD(vals[peakI]):"")+kpi2("Transactions",String(rows.length),big?"largest "+lgUSD(big.amount):"")+"</div>"
       +"<div class='dd-grid"+((whereRedundant&&!memHtml)?" dd-one":"")+"'><div class='dd-card dd-rcard'><div class='dd-h'>Month by month <span class='dd-leg'><i style='background:"+color+"'></i>"+esc(key)+"<i class='dash'></i>average "+lgUSD(avg)+"</span></div>"+radar+"</div>"
-      +"<div class='dd-side'>"+(whereRedundant?"":"<div class='dd-card'><div class='dd-h'>Where it went</div>"+(tops.length?barList(tops,n=>byN[n],tmax):"<div class='lg-muted'>No transactions.</div>")+"</div>")+memHtml+"</div></div>"
-      +"<div class='dd-card'><div class='dd-h'>Transactions <span class='lg-muted' style='font-weight:400'>"+rows.length+(rows.length>200?" (showing latest 200)":"")+"</span></div><div class='dd-tx'><table>"+txHtml+"</table></div></div></div></div>";
+      +"<div class='dd-side'>"+(whereRedundant?"":"<div class='dd-card dd-where'><div class='dd-h'>Where it went<button type='button' class='dd-sort' data-ddsort title='Flip order'>Largest first \u2193</button></div>"+(tops.length?"<div class='dd-list'>"+barList(tops,n=>byN[n],tmax)+"</div>":"<div class='lg-muted'>No transactions.</div>")+"</div>")+memHtml+"</div></div>"
+      +"</div></div>";
     let ov=$("ddModal"); if(!ov){ ov=document.createElement("div"); ov.id="ddModal"; ov.className="dd-ov"; document.body.appendChild(ov); }
     ov.innerHTML=h; document.documentElement.classList.add("ptm-lock"); }
-  document.addEventListener("click",e=>{ const t=e.target; if(!t.closest) return; if(t.closest("[data-ddclose]")||t.id==="ddModal"){ ddClose(); } });
+  document.addEventListener("click",e=>{ const t=e.target; if(!t.closest) return; if(t.closest("[data-ddclose]")||t.id==="ddModal"){ ddClose(); } const ds=t.closest("[data-ddsort]"); if(ds){ const l=ds.closest(".dd-card").querySelector(".dd-list"); if(l){ [...l.children].reverse().forEach(c=>l.appendChild(c)); l.scrollTop=0; } const up=ds.textContent.indexOf("Largest")===0; ds.textContent=up?"Smallest first \u2191":"Largest first \u2193"; return; }
+    const mb=t.closest("[data-ddmore]"); if(mb){ const c=mb.closest(".dd-card"); const on=c.classList.toggle("dd-all"); const n=c.querySelectorAll(".dd-bar").length; mb.innerHTML=on?"Show top 8":"Show all "+n+" <span>("+(n-8)+" more)</span>"; } });
   document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("ddModal")) ddClose(); });
   function ovHighlight(src){
     const box=$("lg_ov_donut"); if(!box) return;
@@ -2842,7 +2860,7 @@
   }
   let sessTokDetail={}, sheetId=null, sheetMode="pulse", sheetRes="auto";
   let txnKind="expense", txnSort={col:"date",dir:"desc"}, sessSort=null, editingTxn=null, cats={expense:[],income:[]}, sessView="sessions", statMode="avg", tipBucket="all", tipRows=[], tipBusy=false, tipErr=null, tipKey=null, tipSeq=0, tipMore=0, tipSum=null;
-  let camMode=false, camSub="chaturbate", editingTxn2=null, txnQ="", txnType="all", txK="income";
+  let camMode=false, camSub="chaturbate", editingTxn2=null, txnQ="", txnType="all", txnAcct="all", txK="income";
   let revSrc="overview", revSort={col:"date",dir:"desc"}, editingRev=null, ovType="all", ovRange={preset:"all",start:null,end:null}, revRange={preset:"all",start:null,end:null}, ovSegs=[], ovChart=null, pf={gran:"monthly",startKey:null,endKey:null,followLatest:true};
   // When the day/month rolls over with the page open, move "today" forward and refresh — no hard reload needed.
   function lgDayCheck(){ const t=localYmd(); if(t===today) return; today=t; try{ renderPf(); renderAll(); }catch(e){} try{ bgRefresh(); }catch(e){} }
@@ -3036,6 +3054,7 @@
     ["lg_t_amt","lg_t_notes"].forEach(id=>$(id).addEventListener("keydown",e=>{ if(e.key==="Enter") addTxn(); }));
     $("lg_t_q").addEventListener("input",()=>{ txnQ=$("lg_t_q").value.trim().toLowerCase(); renderTxn(); });
     $("lg_t_ftype").addEventListener("change",()=>{ txnType=$("lg_t_ftype").value; renderTxn(); });
+    $("lg_t_facct").addEventListener("change",()=>{ txnAcct=$("lg_t_facct").value; renderTxn(); });
     $("txnKindSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-txkind]"); if(!b) return; txK=b.getAttribute("data-txkind"); txnType="all"; editingTxn2=null; $("lg_t_type").value=""; renderTxn(); });
     $("lg_t_body").addEventListener("click",async e=>{ const ed=e.target.closest("[data-txedit]"), sv=e.target.closest("[data-txsave]"), cn=e.target.closest("[data-txcancel]"), dl=e.target.closest("[data-txdel]");
       if(ed){ editingTxn2=ed.getAttribute("data-txedit"); renderTxn(); }
