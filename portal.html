@@ -1085,6 +1085,7 @@
   .dd-k em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:2px}
   .dd-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start}
   .dd-side{display:flex;flex-direction:column;gap:16px}
+  .dd-grid.dd-one{grid-template-columns:minmax(0,1fr)} .dd-grid.dd-one .dd-side{display:none}
   .dd-card{background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:16px 18px}
   .dd-h{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font:600 14px var(--fb);color:var(--text);margin-bottom:12px}
   .dd-leg{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:400;color:var(--muted)}
@@ -2633,12 +2634,14 @@
     const tops=Object.keys(byN).sort((a,b)=>byN[b]-byN[a]).slice(0,8), tmax=tops.length?byN[tops[0]]:1;
     const barList=(items,valf,maxv)=>items.map(n=>"<div class='dd-bar'><div class='dd-bl'><span>"+esc(n)+"</span><b>"+lgUSD(valf(n))+"</b></div><div class='dd-bt'><i style='width:"+Math.max(2,valf(n)/maxv*100).toFixed(1)+"%;background:"+color+"'></i></div></div>").join("");
     let memHtml=""; if(members.length>1){ const bym={}; rows.forEach(e=>{ const k=rawKey(e); bym[k]=(bym[k]||0)+Number(e.amount||0); }); const ms=Object.keys(bym).sort((a,b)=>bym[b]-bym[a]); memHtml="<div class='dd-card'><div class='dd-h'>In this group</div>"+barList(ms,k=>bym[k],bym[ms[0]]||1)+"</div>"; }
+    const nameAmt=Object.keys(byN).filter(n=>set[n]||n===key).reduce((a,n)=>a+byN[n],0);
+    const whereRedundant=tops.length>0&&(tot>0&&nameAmt/tot>0.8)&&(memHtml||tops.length<=1);
     const radar=yms.length>=3?ddRadar(yms.map(mlab),vals,avg,color):"<div class='lg-muted' style='padding:40px 0;text-align:center'>Pick a range of 3+ months to see the web.</div>";
     const txHtml=rows.slice(0,200).map(e=>"<tr><td>"+isoToDisp(e.txn_date)+"</td><td class='dd-tn'>"+esc(e.notes||"")+(members.length>1?"<span class='dd-tk'>"+esc(rawKey(e))+"</span>":"")+"</td><td class='dd-ta'>"+esc(e.account||"")+"</td><td class='dd-tm'>"+lgUSD(e.amount)+"</td></tr>").join("");
     const h="<div class='dd'><div class='dd-hd'><div><div class='dd-eye'>"+(K?"Expense":"Revenue")+(members.length?" group":" type")+" · "+esc(pfRangeLabel())+"</div><div class='dd-t'><span class='dd-dot' style='background:"+color+"'></span>"+esc(key)+"</div></div><button type='button' class='ptm-x' data-ddclose>\u00D7</button></div>"
       +"<div class='dd-body'><div class='dd-kpis'>"+kpi2("Total",lgUSD(tot),"")+kpi2("Avg / month",lgUSD(avg),yms.length+" months")+kpi2("Share",(grand?(tot/grand*100).toFixed(1):"0")+"%","of all "+(K?"expenses":"revenue"))+kpi2("Peak month",vals.length?mlab(yms[peakI]):"\u2014",vals.length?lgUSD(vals[peakI]):"")+kpi2("Transactions",String(rows.length),big?"largest "+lgUSD(big.amount):"")+"</div>"
-      +"<div class='dd-grid'><div class='dd-card dd-rcard'><div class='dd-h'>Month by month <span class='dd-leg'><i style='background:"+color+"'></i>"+esc(key)+"<i class='dash'></i>average "+lgUSD(avg)+"</span></div>"+radar+"</div>"
-      +"<div class='dd-side'><div class='dd-card'><div class='dd-h'>Where it went</div>"+(tops.length?barList(tops,n=>byN[n],tmax):"<div class='lg-muted'>No transactions.</div>")+"</div>"+memHtml+"</div></div>"
+      +"<div class='dd-grid"+((whereRedundant&&!memHtml)?" dd-one":"")+"'><div class='dd-card dd-rcard'><div class='dd-h'>Month by month <span class='dd-leg'><i style='background:"+color+"'></i>"+esc(key)+"<i class='dash'></i>average "+lgUSD(avg)+"</span></div>"+radar+"</div>"
+      +"<div class='dd-side'>"+(whereRedundant?"":"<div class='dd-card'><div class='dd-h'>Where it went</div>"+(tops.length?barList(tops,n=>byN[n],tmax):"<div class='lg-muted'>No transactions.</div>")+"</div>")+memHtml+"</div></div>"
       +"<div class='dd-card'><div class='dd-h'>Transactions <span class='lg-muted' style='font-weight:400'>"+rows.length+(rows.length>200?" (showing latest 200)":"")+"</span></div><div class='dd-tx'><table>"+txHtml+"</table></div></div></div></div>";
     let ov=$("ddModal"); if(!ov){ ov=document.createElement("div"); ov.id="ddModal"; ov.className="dd-ov"; document.body.appendChild(ov); }
     ov.innerHTML=h; document.documentElement.classList.add("ptm-lock"); }
