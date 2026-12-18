@@ -1107,6 +1107,9 @@
   #lg_ov_donut .lg-leg{cursor:pointer}
   @media(max-width:900px){ .dd-kpis{grid-template-columns:repeat(3,minmax(0,1fr))} .dd-grid{grid-template-columns:minmax(0,1fr)} }
   @media(max-width:700px){ .dd-ov{padding:0;place-items:stretch;grid-template-columns:minmax(0,1fr)} .dd{width:100%;min-width:0} .dd-card{min-width:0;padding:14px} .dd{max-height:100vh;height:100%;border-radius:0} .dd-hd{padding:16px 16px 12px} .dd-body{padding:14px 16px calc(20px + env(safe-area-inset-bottom))} .dd-kpis{grid-template-columns:1fr 1fr} .dd-kpis .dd-k:first-child{grid-column:1/-1} .dd-t{font-size:20px} .dd-tx td.dd-ta{display:none} }
+  .lg-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:9500;padding:10px 16px;border-radius:12px;font:600 13px var(--fb);color:var(--text);background:rgba(20,26,42,.95);border:1px solid rgba(52,216,160,.45);box-shadow:0 12px 30px rgba(0,0,0,.5);transition:opacity .25s,transform .25s;max-width:min(560px,92vw);text-align:center}
+  .lg-toast.bad{border-color:rgba(242,96,125,.6);color:#ffd9e0}
+  .lg-toast.show{opacity:1;transform:translate(-50%,0)}
   /* ===== Mobile & tablet pass (Finances) ===== */
   #lg_t_table tr.lg-txedit td{vertical-align:middle}
   #lg_t_table tr.lg-txedit .lg-rowinp{width:100%;min-width:0;box-sizing:border-box}
@@ -1718,6 +1721,7 @@
 
   function applyCfg(data){ cfg={token_rate:+data.token_rate, tax_rate:+data.tax_rate, goal_revenue:+data.goal_revenue, goal_tokens:+data.goal_tokens, goal_revenue_daily:(data.goal_revenue_daily!=null?+data.goal_revenue_daily:0), goal_workdays:(data.goal_workdays!=null?+data.goal_workdays:20), sc_token_rate:(data.sc_token_rate!=null?+data.sc_token_rate:0.05)}; if(data.pnl_groups&&typeof data.pnl_groups==="object") PNLG=data.pnl_groups; if(data.pnl_collapsed&&typeof data.pnl_collapsed==="object") PNLC=data.pnl_collapsed; if(data.notax&&typeof data.notax==="object") NOTAX=data.notax; try{ localStorage.setItem("lgNoTax",JSON.stringify(NOTAX)); localStorage.setItem("lgPnlGroups",JSON.stringify(PNLG)); localStorage.setItem("lgPnlCollapsed",JSON.stringify(PNLC)); }catch(_){} }
   async function fetchCfg(){ const { data }=await sb.from("ledger_config").select("*").maybeSingle(); if(data){ applyCfg(data);
+      if(!("pnl_groups" in data)||!("pnl_collapsed" in data)||!("notax" in data)) setTimeout(()=>lgToast("Shared settings aren\u2019t set up in the database yet \u2014 groups won\u2019t sync. Run the ledger_config SQL.",true),800);
       if(!data.pnl_groups){ let loc=null; try{ loc=JSON.parse(localStorage.getItem("lgPnlGroups")||"null"); }catch(_){} if(loc&&typeof loc==="object"){ PNLG=loc; pnlGrpDirty=true; setTimeout(saveShared,500); } } }
     else { await sb.from("ledger_config").insert({}); } }
   async function fetchSessions(){ const { data }=await sb.from("work_sessions").select("*").order("start_ts",{ascending:false}); sessions=data||[]; }
@@ -2047,9 +2051,12 @@
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-wok]"); if(!b) return; const k=b.getAttribute("data-wok"); if(WRITEOFF[k]) delete WRITEOFF[k]; else WRITEOFF[k]=1; try{ localStorage.setItem("lgWriteOff",JSON.stringify(WRITEOFF)); }catch(_){} renderDash(); });
   let PNLG=(function(){ try{ const v=JSON.parse(localStorage.getItem("lgPnlGroups")||"null"); if(v&&typeof v==="object") return v; }catch(e){} const inc={}; ["CB","SC","Zelle","CashApp","Apple Pay","TH","FN","Venmo"].forEach(k=>inc[k]="AB - Income"); const ex={}; ["Home Office","Non-Recurring Supplies","Reoccuring Supplies","Technology","AB Expenses"].forEach(k=>ex[k]="AB Expenses"); return {income:inc,expense:ex}; })();
   let PNLC=(function(){ try{ return JSON.parse(localStorage.getItem("lgPnlCollapsed")||"{}")||{}; }catch(e){ return {}; } })();
-  async function savePnlGroups(){ try{ localStorage.setItem("lgPnlGroups",JSON.stringify(PNLG)); }catch(_){} pnlGrpDirty=true; saveShared(); }
+  async function savePnlGroups(){ try{ localStorage.setItem("lgPnlGroups",JSON.stringify(PNLG)); }catch(_){}
+    cfgSelfAt=Date.now(); const { error }=await sb.from("ledger_config").update({ pnl_groups:PNLG }).eq("user_id",(me.ledgerUid||me.id));
+    if(error){ pnlGrpDirty=true; lgToast("Groups NOT saved: "+error.message,true); } else { pnlGrpDirty=false; lgToast("Groups saved"); } }
+  function lgToast(msg,bad){ let t=$("lgToast"); if(!t){ t=document.createElement("div"); t.id="lgToast"; document.body.appendChild(t); } t.className="lg-toast"+(bad?" bad":""); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),bad?7000:1600); }
   let pnlSaveT=null;
-  function saveShared(){ try{ localStorage.setItem("lgPnlCollapsed",JSON.stringify(PNLC)); localStorage.setItem("lgNoTax",JSON.stringify(NOTAX)); }catch(_){} clearTimeout(pnlSaveT); pnlSaveT=setTimeout(async()=>{ cfgSelfAt=Date.now(); try{ const up={ pnl_collapsed:PNLC, notax:NOTAX }; if(pnlGrpDirty){ up.pnl_groups=PNLG; pnlGrpDirty=false; } const { error }=await sb.from("ledger_config").update(up).eq("user_id",(me.ledgerUid||me.id)); if(error){ console.warn("Shared view settings not saved:",error.message); if(up.pnl_groups) pnlGrpDirty=true; } }catch(_){} },150); }
+  function saveShared(){ try{ localStorage.setItem("lgPnlCollapsed",JSON.stringify(PNLC)); localStorage.setItem("lgNoTax",JSON.stringify(NOTAX)); }catch(_){} clearTimeout(pnlSaveT); pnlSaveT=setTimeout(async()=>{ cfgSelfAt=Date.now(); try{ const up={ pnl_collapsed:PNLC, notax:NOTAX }; if(pnlGrpDirty){ up.pnl_groups=PNLG; pnlGrpDirty=false; } const { error }=await sb.from("ledger_config").update(up).eq("user_id",(me.ledgerUid||me.id)); if(error){ console.warn("Shared view settings not saved:",error.message); if(up.pnl_groups) pnlGrpDirty=true; lgToast("Settings NOT saved: "+error.message,true); } }catch(_){} },150); }
   let pnlGrpDirty=false;
   function savePnlC(){ saveShared(); }
   function pnlSection(kind,keys,val,cells,zu,M){ const G=PNLG[kind]||{}, groups={}, order=[];
