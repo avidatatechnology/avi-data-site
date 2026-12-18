@@ -3072,7 +3072,9 @@
     ["lg_t_amt","lg_t_notes"].forEach(id=>$(id).addEventListener("keydown",e=>{ if(e.key==="Enter") addTxn(); }));
     $("lg_t_q").addEventListener("input",()=>{ txnQ=$("lg_t_q").value.trim().toLowerCase(); renderTxn(); });
     $("lg_t_ftype").addEventListener("change",()=>{ txnType=$("lg_t_ftype").value; renderTxn(); });
-    $("lg_t_facct").addEventListener("change",()=>{ txnAcct=$("lg_t_facct").value; renderTxn(); });
+    $("lg_t_facct").addEventListener("change",()=>{ txnAcct=$("lg_t_facct").value; if(txnAcct!=="all") $("lg_t_acct").value=txnAcct; renderTxn(); });
+    { const syncFromForm=()=>{ const v=($("lg_t_acct").value||"").trim().toLowerCase(); if(!v) return; const opt=[...$("lg_t_facct").options].find(o=>o.value!=="all"&&o.value.toLowerCase()===v); if(opt&&txnAcct!==opt.value){ txnAcct=opt.value; $("lg_t_facct").value=opt.value; renderTxn(); } };
+      $("lg_t_acct").addEventListener("change",syncFromForm); $("lg_t_acct").addEventListener("input",()=>{ clearTimeout(window._acSync); window._acSync=setTimeout(syncFromForm,350); }); }
     $("txnKindSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-txkind]"); if(!b) return; txK=b.getAttribute("data-txkind"); txnType="all"; editingTxn2=null; $("lg_t_type").value=""; renderTxn(); });
     $("lg_t_body").addEventListener("click",async e=>{ const ed=e.target.closest("[data-txedit]"), sv=e.target.closest("[data-txsave]"), cn=e.target.closest("[data-txcancel]"), dl=e.target.closest("[data-txdel]");
       if(ed){ editingTxn2=ed.getAttribute("data-txedit"); renderTxn(); }
