@@ -2045,9 +2045,10 @@
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-wok]"); if(!b) return; const k=b.getAttribute("data-wok"); if(WRITEOFF[k]) delete WRITEOFF[k]; else WRITEOFF[k]=1; try{ localStorage.setItem("lgWriteOff",JSON.stringify(WRITEOFF)); }catch(_){} renderDash(); });
   let PNLG=(function(){ try{ const v=JSON.parse(localStorage.getItem("lgPnlGroups")||"null"); if(v&&typeof v==="object") return v; }catch(e){} const inc={}; ["CB","SC","Zelle","CashApp","Apple Pay","TH","FN","Venmo"].forEach(k=>inc[k]="AB - Income"); const ex={}; ["Home Office","Non-Recurring Supplies","Reoccuring Supplies","Technology","AB Expenses"].forEach(k=>ex[k]="AB Expenses"); return {income:inc,expense:ex}; })();
   let PNLC=(function(){ try{ return JSON.parse(localStorage.getItem("lgPnlCollapsed")||"{}")||{}; }catch(e){ return {}; } })();
-  async function savePnlGroups(){ try{ localStorage.setItem("lgPnlGroups",JSON.stringify(PNLG)); }catch(_){} saveShared(); }
+  async function savePnlGroups(){ try{ localStorage.setItem("lgPnlGroups",JSON.stringify(PNLG)); }catch(_){} pnlGrpDirty=true; saveShared(); }
   let pnlSaveT=null;
-  function saveShared(){ try{ localStorage.setItem("lgPnlCollapsed",JSON.stringify(PNLC)); localStorage.setItem("lgNoTax",JSON.stringify(NOTAX)); }catch(_){} clearTimeout(pnlSaveT); pnlSaveT=setTimeout(async()=>{ cfgSelfAt=Date.now(); try{ await sb.from("ledger_config").update({ pnl_collapsed:PNLC, notax:NOTAX, pnl_groups:PNLG }).eq("user_id",(me.ledgerUid||me.id)); }catch(_){} },150); }
+  function saveShared(){ try{ localStorage.setItem("lgPnlCollapsed",JSON.stringify(PNLC)); localStorage.setItem("lgNoTax",JSON.stringify(NOTAX)); }catch(_){} clearTimeout(pnlSaveT); pnlSaveT=setTimeout(async()=>{ cfgSelfAt=Date.now(); try{ const up={ pnl_collapsed:PNLC, notax:NOTAX }; if(pnlGrpDirty){ up.pnl_groups=PNLG; pnlGrpDirty=false; } await sb.from("ledger_config").update(up).eq("user_id",(me.ledgerUid||me.id)); }catch(_){} },150); }
+  let pnlGrpDirty=false;
   function savePnlC(){ saveShared(); }
   function pnlSection(kind,keys,val,cells,zu,M){ const G=PNLG[kind]||{}, groups={}, order=[];
     keys.forEach(k=>{ const g=G[k]; if(g){ if(!groups[g]){ groups[g]=[]; order.push({g}); } groups[g].push(k); } else order.push({k}); });
@@ -2110,7 +2111,7 @@
     if(t.closest("[data-ptmclose]")||t.id==="pnlTaxModal"){ taxModal(false); return; } },true);
   document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("pnlTaxModal")) taxModal(false); });
   function pnlMembers(kd,g){ const G=PNLG[kd]||{}; return Object.keys(G).filter(k=>G[k]===g); }
-  function pnlSetGroup(kd,keys,g){ PNLG[kd]=PNLG[kd]||{}; keys.forEach(k=>{ if(g) PNLG[kd][k]=g; else delete PNLG[kd][k]; }); saveShared(); renderDash(); }
+  function pnlSetGroup(kd,keys,g){ PNLG[kd]=PNLG[kd]||{}; keys.forEach(k=>{ if(g) PNLG[kd][k]=g; else delete PNLG[kd][k]; }); savePnlGroups(); renderDash(); }
   function pnlNewName(kd){ const used={}; Object.values(PNLG[kd]||{}).forEach(g=>used[g]=1); let n="New group",i=2; while(used[n]) n="New group "+(i++); return n; }
   function pnlRename(key){ const tr=document.querySelector('#lg_d_pnl [data-pgrp="'+CSS.escape(key)+'"]'); if(!tr) return; const nm=tr.querySelector(".pnl-name"); const [kd,...r]=key.split("|"); const old=r.join("|");
     const inp=document.createElement("input"); inp.className="pnl-renin"; inp.value=old; nm.replaceWith(inp); tr.draggable=false; inp.focus(); inp.select(); let done=false;
