@@ -1126,6 +1126,13 @@
   .dd-sort{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);color:var(--muted);font:600 11.5px var(--fb);padding:5px 10px;border-radius:8px;cursor:pointer}
   .dd-sort:hover{color:var(--text);border-color:rgba(110,139,255,.45)}
   @media(max-width:700px){ #lgTxn .lg-txnbar{display:grid;grid-template-columns:1fr 1fr;gap:8px} #lgTxn .lg-txnbar #lg_t_q,#lgTxn .lg-txnbar .lg-txntot{grid-column:1/-1} #lgTxn .lg-txnbar select{width:100%;min-width:0} }
+  @keyframes txIn{0%{opacity:0;transform:translateY(-14px) scale(.985)}35%{opacity:1;transform:none}}
+  @keyframes txGlow{0%,30%{background:rgba(110,139,255,.24);box-shadow:inset 3px 0 0 #8fa4ff,0 0 24px rgba(110,139,255,.35)}100%{background:transparent;box-shadow:inset 3px 0 0 transparent}}
+  @keyframes txCell{0%,30%{background:rgba(110,139,255,.22)}100%{background:transparent}}
+  @keyframes txBar{0%,30%{box-shadow:inset 3px 0 0 #8fa4ff}100%{box-shadow:inset 3px 0 0 transparent}}
+  #lg_t_table tr.tx-new{animation:txIn .5s cubic-bezier(.2,.8,.2,1) both}
+  #lg_t_table tr.tx-new td{animation:txCell 2.6s ease-out both}
+  #lg_t_table tr.tx-new td:first-child{animation:txCell 2.6s ease-out both,txBar 2.6s ease-out both}
   /* ===== Mobile & tablet pass (Finances) ===== */
   #lg_t_table tr.lg-txedit td{vertical-align:middle}
   #lg_t_table tr.lg-txedit .lg-rowinp{width:100%;min-width:0;box-sizing:border-box}
@@ -2000,7 +2007,7 @@
     { const key=txK+"|"+txnType+"|"+txnAcct+"|"+txnQ+"|"+_pb[0]+"|"+_pb[1]; if(window._txKey!==key){ window._txKey=key; window._txLim=100; editingTxn2=null; } }
     const allN=rows.length, lim=window._txLim||100; if(rows.length>lim) rows=rows.slice(0,lim);
     $("lg_t_body").innerHTML=rows.map(e=>{ if(editingTxn2===String(e.id)) return '<tr class="lg-liverow lg-txedit"><td>'+dpField("etx2_date_"+e.id,e.txn_date)+'</td><td><input class="lg-rowinp" id="etx2_acct_'+e.id+'" data-combo="lgAcctList" value="'+esc(e.account||"")+'"></td><td><input class="lg-rowinp" id="etx2_type_'+e.id+'" data-combo="lgTypeList" value="'+esc(txT(e))+'"></td><td><input class="lg-rowinp" id="etx2_notes_'+e.id+'" value="'+esc(e.notes||"")+'"></td><td class="num"><input class="lg-rowinp" id="etx2_amt_'+e.id+'" type="number" step="0.01" value="'+Number(e.amount)+'" style="width:110px;text-align:right"></td><td class="num"><button class="lg-edit" data-txsave="'+e.id+'">Save</button> <button class="lg-del" data-txcancel="'+e.id+'">Cancel</button></td></tr>';
-      return '<tr class="lg-txrow"><td class="tx-d" data-acct="'+esc(e.account?" \u00b7 "+e.account:"")+'">'+isoToDisp(e.txn_date)+'</td><td class="tx-a">'+esc(e.account||"\u2014")+'</td><td class="tx-t"><span class="ts-dot" style="display:inline-block;margin-right:8px;background:'+(INC?col(txT(e)):(WRITEOFF[txT(e)]?"#34D8A0":"#8793AE"))+'"></span>'+esc(txT(e))+'</td><td class="lg-notes tx-n">'+esc(e.notes||"")+'</td><td class="num tx-m">'+lgUSD(e.amount)+'</td><td class="num tx-x"><button class="lg-edit" data-txedit="'+e.id+'">Edit</button> <button class="lg-del" data-txdel="'+e.id+'">Delete</button></td></tr>'; }).join("")+(allN>lim?'<tr class="lg-txmore"><td colspan="6"><button type="button" class="lg-txmore-btn" data-txmore="1">Show '+Math.min(100,allN-lim)+' more <span>('+(allN-lim)+' left)</span></button></td></tr>':'');
+      return '<tr class="lg-txrow'+(window._txFlash!=null&&e.id===window._txFlash?' tx-new':'')+'"><td class="tx-d" data-acct="'+esc(e.account?" \u00b7 "+e.account:"")+'">'+isoToDisp(e.txn_date)+'</td><td class="tx-a">'+esc(e.account||"\u2014")+'</td><td class="tx-t"><span class="ts-dot" style="display:inline-block;margin-right:8px;background:'+(INC?col(txT(e)):(WRITEOFF[txT(e)]?"#34D8A0":"#8793AE"))+'"></span>'+esc(txT(e))+'</td><td class="lg-notes tx-n">'+esc(e.notes||"")+'</td><td class="num tx-m">'+lgUSD(e.amount)+'</td><td class="num tx-x"><button class="lg-edit" data-txedit="'+e.id+'">Edit</button> <button class="lg-del" data-txdel="'+e.id+'">Delete</button></td></tr>'; }).join("")+(allN>lim?'<tr class="lg-txmore"><td colspan="6"><button type="button" class="lg-txmore-btn" data-txmore="1">Show '+Math.min(100,allN-lim)+' more <span>('+(allN-lim)+' left)</span></button></td></tr>':'');
     try{ attachAllDP($("lgTxn")); }catch(_){} }
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-txmore]"); if(!b) return; window._txLim=(window._txLim||100)+100; renderTxn(); });
   async function addTxn(){ const m=$("lg_t_msg"); const typ=($("lg_t_type").value||"").trim(), amt=parseFloat($("lg_t_amt").value);
@@ -2008,9 +2015,20 @@
     const INC=txK==="income"; const known=(INC?revTypes():expTypes()).find(t=>t.toLowerCase()===typ.toLowerCase()); const src=known||typ;
     const rec={ kind:txK, source:INC?src:null, category:INC?null:src, txn_date:dispToIso($("lg_t_date").value)||today, account:($("lg_t_acct").value||"").trim()||null, notes:($("lg_t_notes").value||"").trim()||null, amount:Math.round(amt*100)/100, brand:null };
     if(!INC&&!known){ try{ await sb.from("ledger_categories").insert({ user_id:(me.ledgerUid||me.id), kind:"expense", name:src }); await fetchCats(); }catch(_){} }
-    $("lg_t_add").disabled=true; m.className="msg info"; m.textContent="Saving\u2026"; const { error }=await sb.from("expenses").insert(rec); $("lg_t_add").disabled=false;
+    $("lg_t_add").disabled=true; m.className="msg info"; m.textContent="Saving\u2026"; const { data:ins, error }=await sb.from("expenses").insert(rec).select().single(); $("lg_t_add").disabled=false;
     if(error){ m.className="msg err"; m.textContent=error.message; return; }
-    $("lg_t_amt").value=""; $("lg_t_notes").value=""; m.className="msg ok"; m.textContent=src+" added"+(known?".":(INC?" \u2014 new tab created under Revenue.":" \u2014 new expense type created.")); await fetchExpenses(); renderAll(); renderTxn(); $("lg_t_amt").focus(); }
+    const row=ins||Object.assign({ id:"tmp"+Date.now() },rec); expenses.unshift(row); expenses.sort((a,b)=>String(b.txn_date).localeCompare(String(a.txn_date)));
+    let note="";
+    if(txnAcct!=="all"&&txnAcct!==(row.account||"")){ txnAcct="all"; $("lg_t_facct").value="all"; note=" Account filter cleared so you can see it."; }
+    if(txnType!=="all"&&txnType!==src){ txnType="all"; $("lg_t_ftype").value="all"; note=" Filters cleared so you can see it."; }
+    if(txnQ){ const q=txnQ.toLowerCase(); if(![row.notes,row.account,src].some(v=>String(v||"").toLowerCase().includes(q))){ txnQ=""; $("lg_t_q").value=""; note=" Search cleared so you can see it."; } }
+    const pb=pfBounds(); if(row.txn_date<pb[0]||row.txn_date>pb[1]) note=" (It\u2019s outside the dates shown above.)";
+    window._txFlash=row.id; window._txKey=null;
+    $("lg_t_amt").value=""; $("lg_t_notes").value=""; m.className="msg ok"; m.textContent=src+" added"+(known?".":(INC?" \u2014 new type created.":" \u2014 new expense type created."))+note;
+    renderTxn(); try{ renderAll(); }catch(_){}
+    const nr=document.querySelector('#lg_t_table tr.tx-new'); if(nr){ const r=nr.getBoundingClientRect(); if(r.top<0||r.bottom>innerHeight) nr.scrollIntoView({behavior:"smooth",block:"center"}); }
+    window._txFlash=null;
+    $("lg_t_amt").focus(); setTimeout(()=>{ fetchExpenses().then(()=>{ if(lgTab==="txn"&&!editingTxn2) renderTxn(); }).catch(()=>{}); },1500); }
   function renderAll(){ renderTokStatus(); renderPeriods(); renderDash(); renderSessions(); renderLiveCard(); renderExpenses(); renderSettings(); if($("lgRevTabs")){ renderRevTabs(); renderPf(); renderCbSummary(); renderRevSrc(); if($("lg_ov_line")&&((lgTab==="rev"&&revSrc==="overview")||lgTab==="exp")) renderRevOv(); } if(lgTab==="txn") renderTxn(); }
   function shiftMonth(dir){ const p=curMonth.split("-"); const d=new Date(+p[0], (+p[1])-1+dir, 1); curMonth=d.getFullYear()+"-"+pad2n(d.getMonth()+1); renderDash(); renderExpenses(); }
 
