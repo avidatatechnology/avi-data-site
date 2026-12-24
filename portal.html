@@ -789,7 +789,18 @@
   .pnl-z{color:var(--muted-2);opacity:.55}
   .pnl-grip{width:10px;margin-left:-4px;color:var(--muted-2);font-size:11px;letter-spacing:-3px;cursor:grab;opacity:0;transition:opacity .15s;user-select:none}
   #lg_d_pnl tr:hover .pnl-grip{opacity:.8}
-  #lg_d_pnl tr[draggable=true]{cursor:grab}
+  #lg_d_pnl .pnl-grip{cursor:grab;padding:4px 2px}
+  #lg_d_pnl tbody td{cursor:cell}
+  #lg_d_pnl td.pnl-sel{background:rgba(110,139,255,.26)!important;box-shadow:inset 0 0 0 1px rgba(143,164,255,.7)!important;color:var(--text)!important}
+  .pnl-selbar{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:9400;display:flex;align-items:center;gap:22px;padding:10px 12px 10px 20px;border-radius:14px;background:rgba(20,26,42,.96);border:1px solid rgba(143,164,255,.35);box-shadow:0 14px 34px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .18s,transform .18s;font:500 13px var(--fb);color:var(--text)}
+  .pnl-selbar.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+  .pnl-selbar span{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+  .pnl-selbar em{font-style:normal;font:600 10.5px var(--fm);letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2)}
+  .pnl-selbar b{font-weight:700;font-variant-numeric:tabular-nums}
+  .pnl-selx{background:none;border:0;color:var(--muted);font-size:18px;line-height:1;cursor:pointer;padding:2px 6px;border-radius:8px}
+  .pnl-selx:hover{background:rgba(255,255,255,.06);color:var(--text)}
+  @media(max-width:700px){ .pnl-selbar{gap:14px;font-size:12px;bottom:calc(14px + env(safe-area-inset-bottom))} }
+  #lg_d_pnl tr[draggable=true]{cursor:grabbing}
   #lg_d_pnl tr[draggable=true]:active{cursor:grabbing}
   .pnl-dragging{opacity:.35}
   #lg_d_pnl tr.pnl-dropin th,#lg_d_pnl tr.pnl-dropin td{background:rgba(110,139,255,.16)!important;box-shadow:inset 0 1px 0 rgba(110,139,255,.6),inset 0 -1px 0 rgba(110,139,255,.6)}
@@ -1151,6 +1162,9 @@
   .tx-pendtot{margin-left:10px;font-size:12px;color:#f5c04a}
   @media(hover:none){ #lg_t_table tr.lg-txrow .tx-grip{display:none} }
   @media(max-width:900px){ #ddModal .dd-side .dd-where,#ddModal .dd-side .dd-mem{flex:none!important;max-height:none!important} #ddModal .dd-side .dd-list{flex:none!important;max-height:340px!important} }
+  .lg-toast-act{margin-left:14px;background:rgba(143,164,255,.16);border:1px solid rgba(143,164,255,.4);color:#c9d3ff;font:600 12.5px var(--fb);padding:4px 12px;border-radius:999px;cursor:pointer;pointer-events:auto}
+  .lg-toast-act:hover{background:rgba(143,164,255,.28)}
+  #lgToast.show{pointer-events:auto}
   /* ===== Mobile & tablet pass (Finances) ===== */
   #lg_t_table tr.lg-txedit td{vertical-align:middle}
   #lg_t_table tr.lg-txedit .lg-rowinp{width:100%;min-width:0;box-sizing:border-box}
@@ -2129,8 +2143,8 @@
   let PNLC=(function(){ try{ return JSON.parse(localStorage.getItem("lgPnlCollapsed")||"{}")||{}; }catch(e){ return {}; } })();
   async function savePnlGroups(){ try{ localStorage.setItem("lgPnlGroups",JSON.stringify(PNLG)); }catch(_){}
     cfgSelfAt=Date.now(); const { error }=await sb.from("ledger_config").update({ pnl_groups:PNLG }).eq("user_id",(me.ledgerUid||me.id));
-    if(error){ pnlGrpDirty=true; lgToast("Groups NOT saved: "+error.message,true); } else { pnlGrpDirty=false; lgToast("Groups saved"); } }
-  function lgToast(msg,bad){ let t=$("lgToast"); if(!t){ t=document.createElement("div"); t.id="lgToast"; document.body.appendChild(t); } t.className="lg-toast"+(bad?" bad":""); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),bad?7000:1600); }
+    if(error){ pnlGrpDirty=true; lgToast("Groups NOT saved: "+error.message,true); } else { pnlGrpDirty=false; if(window._pnlUndoDone){ window._pnlUndoDone=0; lgToast("Undone"+(pnlHist.length?" \u00b7 "+pnlHist.length+" more":""),false,pnlHist.length?{label:"Undo",fn:pnlUndo}:null); } else lgToast("Groups saved",false,{label:"Undo",fn:pnlUndo}); } }
+  function lgToast(msg,bad,act){ let t=$("lgToast"); if(!t){ t=document.createElement("div"); t.id="lgToast"; document.body.appendChild(t); } t.className="lg-toast"+(bad?" bad":""); t.textContent=msg; if(act){ const b=document.createElement("button"); b.type="button"; b.className="lg-toast-act"; b.textContent=act.label; b.addEventListener("click",ev=>{ ev.stopPropagation(); t.classList.remove("show"); act.fn(); }); t.appendChild(b); } t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),bad?7000:(act?6000:1600)); }
   let pnlSaveT=null;
   function saveShared(){ try{ localStorage.setItem("lgPnlCollapsed",JSON.stringify(PNLC)); localStorage.setItem("lgNoTax",JSON.stringify(NOTAX)); }catch(_){} clearTimeout(pnlSaveT); pnlSaveT=setTimeout(async()=>{ cfgSelfAt=Date.now(); try{ const up={ pnl_collapsed:PNLC, notax:NOTAX }; if(pnlGrpDirty){ up.pnl_groups=PNLG; pnlGrpDirty=false; } const { error }=await sb.from("ledger_config").update(up).eq("user_id",(me.ledgerUid||me.id)); if(error){ console.warn("Shared view settings not saved:",error.message); if(up.pnl_groups) pnlGrpDirty=true; lgToast("Settings NOT saved: "+error.message,true); } }catch(_){} },150); }
   let pnlGrpDirty=false;
@@ -2152,11 +2166,11 @@
       return shown.map(n=>{ const arr=by[n]; const tip=arr.slice().sort((a,b)=>String(a.txn_date).localeCompare(String(b.txn_date))).map(e=>e.txn_date+"   "+lgUSD(e.amount)+(e.account?"   "+e.account:"")).join("\n");
         return '<tr class="pnl-det'+(child?' pnl-det2':'')+'" title="'+esc(tip)+'"><th scope="row"><span class="pnl-dname">'+esc(n)+'</span>'+(arr.length>1?'<span class="pnl-cnt">'+arr.length+'</span>':'')+'</th>'+cells(m=>zu(sum(arr,m)))+'</tr>'; }).join("").replace(/<tr class="pnl-det/g,'<tr data-dcol="'+esc(scol)+'" class="pnl-det')
         +(ns.length>CAP?'<tr class="pnl-det pnl-more'+(child?' pnl-det2':'')+'" data-pmore="'+esc(dk)+'"><th scope="row"><span class="pnl-dname">'+(showAll?'Show top '+CAP:'Show all '+ns.length+' ('+more+' more)')+'</span></th>'+cells(()=>'')+'</tr>':''); };
-    const item=(k,child)=>{ const dk="d|"+kind+"|"+k, dOpen=!!PNLC[dk]; return '<tr'+(dOpen?' data-dcol="'+esc(PNLC["s|"+dk]||PSORT)+'"':'')+' class="pnl-item'+(child?' pnl-child':'')+(dOpen?' dopen':'')+'" draggable="true" data-pk="'+esc(kind+"|"+k)+'" data-pdet="'+esc(dk)+'"><th scope="row"><span class="pnl-lbl">'+grip+sw(k)+'<span class="pnl-car pnl-car-d">'+(dOpen?'\u2212':'+')+'</span><span class="pnl-name'+(INC&&NOTAX[k]?' nt':'')+'">'+esc(k)+'</span>'+(child?'<button type="button" class="pnl-ico pnl-ungrp" data-pungrp="'+esc(kind+"|"+k)+'" title="Remove from group">\u2197</button>':'')+'</span></th>'+cells(m=>zu(val(m,k)))+'</tr>'+(dOpen?det(k,child):''); };
+    const item=(k,child)=>{ const dk="d|"+kind+"|"+k, dOpen=!!PNLC[dk]; return '<tr'+(dOpen?' data-dcol="'+esc(PNLC["s|"+dk]||PSORT)+'"':'')+' class="pnl-item'+(child?' pnl-child':'')+(dOpen?' dopen':'')+'" data-pk="'+esc(kind+"|"+k)+'" data-pdet="'+esc(dk)+'"><th scope="row"><span class="pnl-lbl">'+grip+sw(k)+'<span class="pnl-car pnl-car-d">'+(dOpen?'\u2212':'+')+'</span><span class="pnl-name'+(INC&&NOTAX[k]?' nt':'')+'">'+esc(k)+'</span>'+(child?'<button type="button" class="pnl-ico pnl-ungrp" data-pungrp="'+esc(kind+"|"+k)+'" title="Remove from group">\u2197</button>':'')+'</span></th>'+cells(m=>zu(val(m,k)))+'</tr>'+(dOpen?det(k,child):''); };
     let h=''; order.forEach(o=>{ if(o.k){ h+=item(o.k,false); return; } const ks=groups[o.g], key=kind+"|"+o.g, open=!PNLC[key];
       const allTaxed=ks.every(k=>!NOTAX[k]), anyTaxed=ks.some(k=>!NOTAX[k]);
       const gsw=''; const _g0=INC?'<button type="button" class="pnl-sw'+(allTaxed?' on':anyTaxed?' mix':'')+'" data-tsg="'+esc(o.g)+'" title="Tax all / none in this group"><span></span></button>':'';
-      h+='<tr'+(open&&PNLC["s|"+key]?' data-dcol="'+esc(PNLC["s|"+key])+'"':'')+' class="pnl-grp'+(open?' open':'')+'" draggable="true" data-pgrp="'+esc(key)+'"><th scope="row"><span class="pnl-lbl">'+grip+gsw+'<span class="pnl-car">'+(open?'\u2212':'+')+'</span><span class="pnl-name">'+esc(o.g)+'</span><span class="pnl-cnt">'+ks.length+'</span><button type="button" class="pnl-ico pnl-ren" data-pren="'+esc(key)+'" title="Rename group">\u270E</button><button type="button" class="pnl-ico pnl-dis" data-pdis="'+esc(key)+'" title="Ungroup all">\u00D7</button></span></th>'+cells(m=>zu(ks.reduce((a,k)=>a+val(m,k),0)))+'</tr>';
+      h+='<tr'+(open&&PNLC["s|"+key]?' data-dcol="'+esc(PNLC["s|"+key])+'"':'')+' class="pnl-grp'+(open?' open':'')+'" data-pgrp="'+esc(key)+'"><th scope="row"><span class="pnl-lbl">'+grip+gsw+'<span class="pnl-car">'+(open?'\u2212':'+')+'</span><span class="pnl-name">'+esc(o.g)+'</span><span class="pnl-cnt">'+ks.length+'</span><button type="button" class="pnl-ico pnl-ren" data-pren="'+esc(key)+'" title="Rename group">\u270E</button><button type="button" class="pnl-ico pnl-dis" data-pdis="'+esc(key)+'" title="Ungroup all">\u00D7</button></span></th>'+cells(m=>zu(ks.reduce((a,k)=>a+val(m,k),0)))+'</tr>';
       if(open) ks.forEach(k=>{ h+=item(k,true); }); });
     return h; }
   let LASTM=null, PSM=null, PSORT="tot", PCOLM={};
@@ -2196,7 +2210,11 @@
     if(t.closest("[data-ptmclose]")||t.id==="pnlTaxModal"){ taxModal(false); return; } },true);
   document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("pnlTaxModal")) taxModal(false); });
   function pnlMembers(kd,g){ const G=PNLG[kd]||{}; return Object.keys(G).filter(k=>G[k]===g); }
-  function pnlSetGroup(kd,keys,g){ PNLG[kd]=PNLG[kd]||{}; keys.forEach(k=>{ if(g) PNLG[kd][k]=g; else delete PNLG[kd][k]; }); savePnlGroups(); renderDash(); }
+  let pnlHist=[]; try{ pnlHist=JSON.parse(localStorage.getItem("lgPnlHist")||"[]")||[]; }catch(_){ pnlHist=[]; }
+  function pnlSnap(){ pnlHist.push(JSON.stringify(PNLG)); if(pnlHist.length>30) pnlHist=pnlHist.slice(-30); try{ localStorage.setItem("lgPnlHist",JSON.stringify(pnlHist)); }catch(_){} }
+  function pnlUndo(){ if(!pnlHist.length){ lgToast("Nothing to undo"); return; } const prev=pnlHist.pop(); try{ localStorage.setItem("lgPnlHist",JSON.stringify(pnlHist)); }catch(_){} try{ const o=JSON.parse(prev); PNLG.income=o.income||{}; PNLG.expense=o.expense||{}; }catch(_){ return; } window._pnlUndoDone=1; savePnlGroups(); renderDash(); }
+  document.addEventListener("keydown",e=>{ if(!(e.ctrlKey||e.metaKey)||e.shiftKey||String(e.key).toLowerCase()!=="z") return; const a=document.activeElement; if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.isContentEditable)) return; const d=$("lg_d_pnl"); if(!d||!d.offsetParent) return; e.preventDefault(); pnlUndo(); });
+  function pnlSetGroup(kd,keys,g){ pnlSnap(); PNLG[kd]=PNLG[kd]||{}; keys.forEach(k=>{ if(g) PNLG[kd][k]=g; else delete PNLG[kd][k]; }); savePnlGroups(); renderDash(); }
   function pnlNewName(kd){ const used={}; Object.values(PNLG[kd]||{}).forEach(g=>used[g]=1); let n="New group",i=2; while(used[n]) n="New group "+(i++); return n; }
   function pnlRename(key){ const tr=document.querySelector('#lg_d_pnl [data-pgrp="'+CSS.escape(key)+'"]'); if(!tr) return; const nm=tr.querySelector(".pnl-name"); const [kd,...r]=key.split("|"); const old=r.join("|");
     const inp=document.createElement("input"); inp.className="pnl-renin"; inp.value=old; nm.replaceWith(inp); tr.draggable=false; inp.focus(); inp.select(); let done=false;
@@ -2219,6 +2237,42 @@
       if(t.grp){ pnlSetGroup(kd,src,t.grp); return; }
       if(t.g){ pnlSetGroup(kd,src,t.g); return; }
       const g=d.grp||pnlNewName(kd); pnlSetGroup(kd,src.concat([t.k]),g); if(!d.grp) setTimeout(()=>pnlRename(kd+"|"+g),30); });
+  })();
+  document.addEventListener("mousedown",e=>{ const g=e.target.closest&&e.target.closest("#lg_d_pnl .pnl-grip"); if(!g) return; const tr=g.closest("tr"); if(tr) tr.setAttribute("draggable","true"); });
+  document.addEventListener("mouseup",()=>{ setTimeout(()=>{ if(!document.querySelector("#lg_d_pnl .pnl-dragging")) document.querySelectorAll("#lg_d_pnl tr[draggable]").forEach(t=>t.removeAttribute("draggable")); },0); });
+  document.addEventListener("dragend",()=>{ document.querySelectorAll("#lg_d_pnl tr[draggable]").forEach(t=>t.removeAttribute("draggable")); });
+  (function(){ // Excel-style cell selection in the P&L: drag across numbers, Ctrl/Cmd-click to add, Shift-click to extend
+    let sel=[], anchor=null, down=null, moved=false, swallow=false, bar=null;
+    const T=()=>document.querySelector("#lg_d_pnl table");
+    const rowsOf=t=>[...t.tBodies].flatMap(b=>[...b.rows]);
+    const rid=tr=>tr.getAttribute("data-pk")||tr.getAttribute("data-pgrp")||tr.getAttribute("data-pmore")||("t:"+((tr.querySelector("th")||{}).textContent||"").trim()+"#"+[...tr.parentNode.children].indexOf(tr));
+    const isNumCell=td=>td&&td.tagName==="TD"&&!td.hasAttribute("colspan")&&td.closest("#lg_d_pnl tbody")&&!td.closest(".pnl-trsec");
+    const coord=td=>{ const t=T(); const rs=rowsOf(t); return { r:rs.indexOf(td.parentNode), c:[...td.parentNode.cells].indexOf(td) }; };
+    const val=td=>{ const s=(td.textContent||"").replace(/[\s$,]/g,"").replace(/\u2212/g,"-"); if(!/^-?\d+(\.\d+)?$/.test(s)) return null; return parseFloat(s); };
+    function rect(a,b){ const t=T(); if(!t) return []; const rs=rowsOf(t), out=[]; for(let r=Math.min(a.r,b.r); r<=Math.max(a.r,b.r); r++){ const tr=rs[r]; if(!tr) continue; for(let c=Math.min(a.c,b.c); c<=Math.max(a.c,b.c); c++){ const td=tr.cells[c]; if(isNumCell(td)) out.push(rid(tr)+"@"+c); } } return out; }
+    function paint(){ const t=T(); if(!t) return; t.querySelectorAll("td.pnl-sel").forEach(x=>x.classList.remove("pnl-sel")); const set={}; sel.forEach(k=>set[k]=1); let n=0,sum=0,cnt=0,cells=0;
+      rowsOf(t).forEach(tr=>{ const id=rid(tr); [...tr.cells].forEach((td,c)=>{ if(set[id+"@"+c]){ td.classList.add("pnl-sel"); cells++; const v=val(td); if(v!=null){ sum+=v; cnt++; } } }); });
+      if(!bar){ bar=document.createElement("div"); bar.id="pnlSelBar"; bar.className="pnl-selbar"; document.body.appendChild(bar); }
+      if(cells<2){ bar.classList.remove("show"); return; }
+      const f=v=>lgUSD(Math.round(v*100)/100);
+      bar.innerHTML='<span><em>Sum</em><b>'+f(sum)+'</b></span><span><em>Average</em><b>'+(cnt?f(sum/cnt):"\u2014")+'</b></span><span><em>Count</em><b>'+cnt+'</b></span><button type="button" class="pnl-selx" title="Clear (Esc)">\u00D7</button>';
+      bar.classList.add("show"); }
+    function clearSel(){ if(!sel.length) return; sel=[]; anchor=null; paint(); }
+    document.addEventListener("mousedown",e=>{ if(e.button!==0) return; const td=e.target.closest&&e.target.closest("td"); if(e.target.closest&&e.target.closest("#pnlSelBar")) return;
+      if(!isNumCell(td)){ if(!(e.target.closest&&e.target.closest("#lg_d_pnl"))) clearSel(); return; }
+      e.preventDefault(); const c=coord(td); const k=rid(td.parentNode)+"@"+c.c; moved=false; swallow=false;
+      if(e.shiftKey&&anchor){ sel=rect(anchor,c); swallow=true; paint(); return; }
+      if(e.ctrlKey||e.metaKey){ const i=sel.indexOf(k); if(i>=0) sel.splice(i,1); else sel.push(k); anchor=c; swallow=true; paint(); return; }
+      down={c,base:[]}; anchor=c; sel=[k]; paint(); });
+    document.addEventListener("mousemove",e=>{ if(!down||!(e.buttons&1)) return; const td=e.target.closest&&e.target.closest("td"); if(!isNumCell(td)) return; const c=coord(td); if(c.r===down.c.r&&c.c===down.c.c&&!moved) return; moved=true; sel=rect(down.c,c); paint(); });
+    document.addEventListener("mouseup",()=>{ if(down&&moved) swallow=true; down=null; });
+    document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".pnl-selx")){ clearSel(); return; } if(swallow&&e.target.closest&&e.target.closest("#lg_d_pnl td")){ e.stopPropagation(); e.preventDefault(); } swallow=false; },true);
+    document.addEventListener("keydown",e=>{ if(e.key==="Escape") clearSel(); });
+    document.addEventListener("copy",e=>{ if(!sel.length) return; const a=document.activeElement; if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")) return; const t=T(); if(!t) return; const set={}; sel.forEach(k=>set[k]=1); const lines=[];
+      rowsOf(t).forEach(tr=>{ const id=rid(tr); const vs=[...tr.cells].map((td,c)=>set[id+"@"+c]?(td.textContent||"").trim():null).filter(v=>v!=null); if(vs.length) lines.push(vs.join("\t")); });
+      if(lines.length){ e.clipboardData.setData("text/plain",lines.join("\n")); e.preventDefault(); } });
+    const start=()=>{ const host=$("lg_d_pnl"); if(!host) return setTimeout(start,500); new MutationObserver(()=>{ if(sel.length) paint(); }).observe(host,{childList:true,subtree:false}); };
+    start();
   })();
   function renderPnlEditor(){ const el=$("pnlGroupEditor"); if(!el||el.style.display==="none") return; const all={}; ["income","expense"].forEach(kd=>Object.values(PNLG[kd]||{}).forEach(g=>{ if(g) all[g]=1; }));
     $("pnlGroupList").innerHTML=Object.keys(all).sort().map(g=>'<option value="'+esc(g)+'">').join("");
@@ -2293,6 +2347,8 @@
     if(catKeys.length) body+=pnlSection("expense",catKeys,(m,k)=>m.expCat[k]||0,cells,zu,M);
     else body+=row('<span class="lg-muted">No expenses</span>',()=>lgUSD(0));
     body+=row("Total expenses",m=>lgUSD(m.expTot),"pnl-trsub");
+    { const isDebt=k=>/^debt payments?$/i.test(String(k).trim())||/^debt payments?$/i.test(String((PNLG.expense||{})[k]||"").trim()); const dk=catKeys.filter(isDebt);
+      if(dk.length) body+=row("Total expenses excl. debt payments",m=>lgUSD(m.expTot-dk.reduce((a,k)=>a+(m.expCat[k]||0),0)),"pnl-trsub pnl-trexd"); }
     body+=row("Operating income",m=>lgUSD(m.totalRev-m.expTot),"pnl-trmid");
     body+=secRow("Taxes");
     const pct=Math.round(cfg.tax_rate*100)+"%";
