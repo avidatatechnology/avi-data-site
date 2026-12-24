@@ -2032,7 +2032,7 @@
     try{ Object.keys(keep).forEach(id=>{ const el=document.getElementById(id); if(el){ if(el.type==="checkbox") el.checked=keep[id]; else el.value=keep[id]; } }); }catch(_){}
     try{ attachAllDP($("lgTxn")); }catch(_){} }
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-txmore]"); if(!b) return; window._txLim=(window._txLim||100)+100; renderTxn(); });
-  function txCmp(a,b){ if(a.txn_date!==b.txn_date) return String(b.txn_date).localeCompare(String(a.txn_date)); const sa=a.sort_order, sb2=b.sort_order; const na=sa==null, nb=sb2==null; if(!na&&!nb&&sa!==sb2) return sa-sb2; if(na!==nb) return na?-1:1; const ia=Number(a.id), ib=Number(b.id); if(isFinite(ia)&&isFinite(ib)) return ib-ia; return String(b.id).localeCompare(String(a.id)); }
+  function txCmp(a,b){ if(a.txn_date!==b.txn_date) return String(b.txn_date).localeCompare(String(a.txn_date)); const sa=a.sort_order==null?0:Number(a.sort_order), sb2=b.sort_order==null?0:Number(b.sort_order); if(sa!==sb2) return sa-sb2; if(a.created_at&&b.created_at&&a.created_at!==b.created_at) return String(b.created_at).localeCompare(String(a.created_at)); const ia=Number(a.id), ib=Number(b.id); if(isFinite(ia)&&isFinite(ib)) return ib-ia; return String(b.id).localeCompare(String(a.id)); }
   async function txMove(dragId,targetId,after){ const d=expenses.find(e=>String(e.id)===String(dragId)), t=expenses.find(e=>String(e.id)===String(targetId)); if(!d||!t||d===t||d.txn_date!==t.txn_date||(d.kind||"expense")!==(t.kind||"expense")) return;
     const day=expenses.filter(e=>e.txn_date===d.txn_date&&(e.kind||"expense")===(d.kind||"expense")).sort(txCmp).filter(e=>e!==d); let i=day.indexOf(t); if(after) i++; day.splice(i,0,d);
     const ups=[]; day.forEach((e,k)=>{ const v=(k+1)*10; if(e.sort_order!==v){ e.sort_order=v; ups.push({id:e.id,v}); } });
@@ -2051,6 +2051,7 @@
     const INC=txK==="income"; const known=(INC?revTypes():expTypes()).find(t=>t.toLowerCase()===typ.toLowerCase()); const src=known||typ;
     const rec={ kind:txK, source:INC?src:null, category:INC?null:src, txn_date:dispToIso($("lg_t_date").value)||today, account:($("lg_t_acct").value||"").trim()||null, notes:($("lg_t_notes").value||"").trim()||null, amount:Math.round(amt*100)/100, brand:null };
     if($("lg_t_pend")&&$("lg_t_pend").checked) rec.pending=true;
+    rec.sort_order=-Date.now();
     if(!INC&&!known){ try{ await sb.from("ledger_categories").insert({ user_id:(me.ledgerUid||me.id), kind:"expense", name:src }); await fetchCats(); }catch(_){} }
     $("lg_t_add").disabled=true; m.className="msg info"; m.textContent="Saving\u2026"; const { data:ins, error }=await sb.from("expenses").insert(rec).select().single(); $("lg_t_add").disabled=false;
     if(error){ m.className="msg err"; m.textContent=error.message; return; }
