@@ -791,6 +791,7 @@
   #lg_d_pnl tr:hover .pnl-grip{opacity:.8}
   #lg_d_pnl .pnl-grip{cursor:grab;padding:4px 2px}
   #lg_d_pnl tbody td{cursor:cell}
+  #lg_d_pnl tr.pnl-gap td{height:22px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
   #lg_d_pnl td.pnl-sel{background:rgba(110,139,255,.26)!important;box-shadow:inset 0 0 0 1px rgba(143,164,255,.7)!important;color:var(--text)!important}
   .pnl-selbar{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);opacity:0;pointer-events:none;z-index:9400;display:flex;align-items:center;gap:22px;padding:10px 12px 10px 20px;border-radius:14px;background:rgba(20,26,42,.96);border:1px solid rgba(143,164,255,.35);box-shadow:0 14px 34px rgba(0,0,0,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:opacity .18s,transform .18s;font:500 13px var(--fb);color:var(--text)}
   .pnl-selbar.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -2259,13 +2260,13 @@
       bar.classList.add("show"); }
     function clearSel(){ if(!sel.length) return; sel=[]; anchor=null; paint(); }
     document.addEventListener("mousedown",e=>{ if(e.button!==0) return; const td=e.target.closest&&e.target.closest("td"); if(e.target.closest&&e.target.closest("#pnlSelBar")) return;
-      if(!isNumCell(td)){ if(!(e.target.closest&&e.target.closest("#lg_d_pnl"))) clearSel(); return; }
+      if(!isNumCell(td)){ clearSel(); return; }
       e.preventDefault(); const c=coord(td); const k=rid(td.parentNode)+"@"+c.c; moved=false; swallow=false;
       if(e.shiftKey&&anchor){ sel=rect(anchor,c); swallow=true; paint(); return; }
       if(e.ctrlKey||e.metaKey){ const i=sel.indexOf(k); if(i>=0) sel.splice(i,1); else sel.push(k); anchor=c; swallow=true; paint(); return; }
       down={c,base:[]}; anchor=c; sel=[k]; paint(); });
     document.addEventListener("mousemove",e=>{ if(!down||!(e.buttons&1)) return; const td=e.target.closest&&e.target.closest("td"); if(!isNumCell(td)) return; const c=coord(td); if(c.r===down.c.r&&c.c===down.c.c&&!moved) return; moved=true; sel=rect(down.c,c); paint(); });
-    document.addEventListener("mouseup",()=>{ if(down&&moved) swallow=true; down=null; });
+    document.addEventListener("mouseup",()=>{ if(down&&moved) swallow=true; else if(down){ sel=[]; paint(); } down=null; });
     document.addEventListener("click",e=>{ if(e.target.closest&&e.target.closest(".pnl-selx")){ clearSel(); return; } if(swallow&&e.target.closest&&e.target.closest("#lg_d_pnl td")){ e.stopPropagation(); e.preventDefault(); } swallow=false; },true);
     document.addEventListener("keydown",e=>{ if(e.key==="Escape") clearSel(); });
     document.addEventListener("copy",e=>{ if(!sel.length) return; const a=document.activeElement; if(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")) return; const t=T(); if(!t) return; const set={}; sel.forEach(k=>set[k]=1); const lines=[];
@@ -2348,8 +2349,11 @@
     else body+=row('<span class="lg-muted">No expenses</span>',()=>lgUSD(0));
     body+=row("Total expenses",m=>lgUSD(m.expTot),"pnl-trsub");
     { const isDebt=k=>/^debt payments?$/i.test(String(k).trim())||/^debt payments?$/i.test(String((PNLG.expense||{})[k]||"").trim()); const dk=catKeys.filter(isDebt);
-      if(dk.length) body+=row("Total expenses excl. debt payments",m=>lgUSD(m.expTot-dk.reduce((a,k)=>a+(m.expCat[k]||0),0)),"pnl-trsub pnl-trexd"); }
-    body+=row("Operating income",m=>lgUSD(m.totalRev-m.expTot),"pnl-trmid");
+      const debt=m=>dk.reduce((a,k)=>a+(m.expCat[k]||0),0);
+      if(dk.length) body+=row("Total expenses excl. debt payments",m=>lgUSD(m.expTot-debt(m)),"pnl-trsub pnl-trexd");
+      body+='<tr class="pnl-gap" aria-hidden="true"><td colspan="'+(cols.length+1+(multi?1:0))+'"></td></tr>';
+      body+=row("Operating income",m=>lgUSD(m.totalRev-m.expTot),"pnl-trmid");
+      if(dk.length) body+=row("Operating income excl. debt payments",m=>lgUSD(m.totalRev-(m.expTot-debt(m))),"pnl-trmid pnl-trexd"); }
     body+=secRow("Taxes");
     const pct=Math.round(cfg.tax_rate*100)+"%";
     body+=row('<span class="lg-muted" title="'+esc(notaxLbl())+'">Not taxed ('+Object.keys(NOTAX).filter(k=>NOTAX[k]).length+' sources)</span>',m=>'<span class="lg-muted">'+lgUSD(m.untaxed)+'</span>');
