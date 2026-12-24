@@ -1665,7 +1665,7 @@
     h+='</div><button type="button" class="dpclear" data-dpclear="1">Clear</button>';
     dpcal.innerHTML=h;
     dpcal.querySelectorAll('[data-dpm]').forEach(b=>b.addEventListener('click',()=>{ dpView=new Date(y,mo+ +b.getAttribute('data-dpm'),1); renderCal(); }));
-    dpcal.querySelectorAll('[data-dpd]').forEach(b=>b.addEventListener('click',()=>{ if(dpTarget&&!document.contains(dpTarget)&&dpTarget.id){ const live=document.getElementById(dpTarget.id); if(live) dpTarget=live; } if(dpTarget){ dpTarget.value=isoToDisp(b.getAttribute('data-dpd')); dpTarget.dispatchEvent(new Event('change')); } closeCal(); }));
+    dpcal.querySelectorAll('[data-dpd]').forEach(b=>b.addEventListener('click',()=>{ if(dpTarget&&!document.contains(dpTarget)&&dpTarget.id){ const live=document.getElementById(dpTarget.id); if(live) dpTarget=live; } if(dpTarget){ dpTarget.value=isoToDisp(b.getAttribute('data-dpd')); dpTarget.dispatchEvent(new Event('change')); const t=dpTarget; setTimeout(()=>{ try{ t.focus({preventScroll:true}); }catch(_){} },0); } closeCal(); }));
     const cl=dpcal.querySelector('[data-dpclear]'); if(cl) cl.addEventListener('click',()=>{ if(dpTarget){ dpTarget.value=''; dpTarget.dispatchEvent(new Event('change')); } closeCal(); });
   }
   function attachDP(input){ if(!input||input._dp)return; input._dp=1; const btn=input.parentElement&&input.parentElement.querySelector('.dpbtn'); if(btn) btn.addEventListener('click',()=>openCal(input)); input.addEventListener('blur',()=>{ const iso=dispToIso(input.value); input.value=iso?isoToDisp(iso):''; }); }
@@ -3118,6 +3118,7 @@
     $("lg_t_body").addEventListener("keydown",e=>{ const tr=e.target.closest&&e.target.closest("tr.lg-txedit"); if(!tr||e.target.tagName!=="INPUT") return;
       if(e.key==="Enter"){ e.preventDefault(); const c=document.querySelector(".dpcal.on"); if(c) c.classList.remove("on"); const b=tr.querySelector("[data-txsave]"); if(b) b.click(); }
       else if(e.key==="Escape"){ const b=tr.querySelector("[data-txcancel]"); if(b) b.click(); } });
+    document.addEventListener("keydown",e=>{ if(e.key!=="Enter"||e.defaultPrevented) return; const ae=document.activeElement; if(ae&&ae!==document.body&&!(ae.closest&&ae.closest(".dpcal"))) return; const tr=document.querySelector("#lg_t_body tr.lg-txedit"); if(!tr) return; e.preventDefault(); const c=document.querySelector(".dpcal.on"); if(c) c.classList.remove("on"); const b=tr.querySelector("[data-txsave]"); if(b) b.click(); });
     ["lg_t_amt","lg_t_notes"].forEach(id=>$(id).addEventListener("keydown",e=>{ if(e.key==="Enter") addTxn(); }));
     $("lg_t_q").addEventListener("input",()=>{ txnQ=$("lg_t_q").value.trim().toLowerCase(); renderTxn(); });
     $("lg_t_ftype").addEventListener("change",()=>{ txnType=$("lg_t_ftype").value; renderTxn(); });
