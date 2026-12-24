@@ -1117,6 +1117,8 @@
   .dd-more:hover{border-color:rgba(110,139,255,.45)}
   .dd-grid{align-items:stretch}
   .dd-side{contain:size;min-height:0}
+  .dd-rcard{min-height:400px}
+  @media(max-width:900px){ .dd-side{contain:none} .dd-rcard{min-height:0} }
   .dd-side .dd-card{display:flex;flex-direction:column;min-height:0}
   .dd-side .dd-where{flex:1 1 0}
   .dd-side .dd-mem{flex:0 1 auto;max-height:50%}
@@ -1148,6 +1150,7 @@
   .tx-pchk-add{margin-left:14px}
   .tx-pendtot{margin-left:10px;font-size:12px;color:#f5c04a}
   @media(hover:none){ #lg_t_table tr.lg-txrow .tx-grip{display:none} }
+  @media(max-width:900px){ #ddModal .dd-side .dd-where,#ddModal .dd-side .dd-mem{flex:none!important;max-height:none!important} #ddModal .dd-side .dd-list{flex:none!important;max-height:340px!important} }
   /* ===== Mobile & tablet pass (Finances) ===== */
   #lg_t_table tr.lg-txedit td{vertical-align:middle}
   #lg_t_table tr.lg-txedit .lg-rowinp{width:100%;min-width:0;box-sizing:border-box}
@@ -2705,11 +2708,19 @@
     let memHtml=""; if(members.length>1){ const bym={}; rows.forEach(e=>{ const k=rawKey(e); bym[k]=(bym[k]||0)+Number(e.amount||0); }); const ms=Object.keys(bym).sort((a,b)=>bym[b]-bym[a]); memHtml="<div class='dd-card dd-mem'><div class='dd-h'>In this group</div><div class='dd-list'>"+barList(ms,k=>bym[k],bym[ms[0]]||1)+"</div></div>"; }
     const nameAmt=Object.keys(byN).filter(n=>set[n]||n===key).reduce((a,n)=>a+byN[n],0);
     const whereRedundant=tops.length>0&&(tot>0&&nameAmt/tot>0.8)&&(memHtml||tops.length<=1);
-    const radar=yms.length>=3?ddRadar(yms.map(mlab),vals,avg,color):"<div class='lg-muted' style='padding:40px 0;text-align:center'>Pick a range of 3+ months to see the web.</div>";
+    let bLab=yms.map(mlab), bVals=vals, bAvg=avg, bName="Month by month", bUnit="month";
+    if(yms.length<3){ const end=de<today?de:today; const d0=dDate(ds), d1=dDate(end); const iso=d=>d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate());
+      const days=Math.round((d1-d0)/864e5)+1; let keys=[], keyOf;
+      if(days>=21){ const w0=new Date(d0); w0.setDate(w0.getDate()-w0.getDay()); for(let w=new Date(w0); w<=d1; w.setDate(w.getDate()+7)) keys.push(iso(w)); keyOf=t=>{ const x=dDate(t); x.setDate(x.getDate()-x.getDay()); return iso(x); }; bName="Week by week"; bUnit="week"; }
+      else { for(let d=new Date(d0); d<=d1; d.setDate(d.getDate()+1)) keys.push(iso(d)); keyOf=t=>String(t).slice(0,10); bName="Day by day"; bUnit="day"; }
+      const m={}; rows.forEach(e=>{ const k=keyOf(e.txn_date); m[k]=(m[k]||0)+Number(e.amount||0); });
+      bVals=keys.map(k=>m[k]||0); bAvg=bVals.length?bVals.reduce((a,b)=>a+b,0)/bVals.length:0; bLab=keys.map(k=>{ const kk=k<ds?ds:k; return +kk.slice(5,7)+"/"+(+kk.slice(8,10)); }); }
+    const short=bUnit!=="month", bPk=bVals.indexOf(Math.max(...bVals,0)), unitLbl=bUnit==="week"?"week of ":"";
+    const radar=bVals.length>=3?ddRadar(bLab,bVals,bAvg,color):"<div class='lg-muted' style='padding:40px 0;text-align:center'>Not enough data for the web yet.</div>";
     const txHtml=rows.slice(0,200).map(e=>"<tr><td>"+isoToDisp(e.txn_date)+"</td><td class='dd-tn'>"+esc(e.notes||"")+(members.length>1?"<span class='dd-tk'>"+esc(rawKey(e))+"</span>":"")+"</td><td class='dd-ta'>"+esc(e.account||"")+"</td><td class='dd-tm'>"+lgUSD(e.amount)+"</td></tr>").join("");
     const h="<div class='dd'><div class='dd-hd'><div><div class='dd-eye'>"+(K?"Expense":"Revenue")+(members.length?" group":" type")+" · "+esc(pfRangeLabel())+"</div><div class='dd-t'><span class='dd-dot' style='background:"+color+"'></span>"+esc(key)+"</div></div><button type='button' class='ptm-x' data-ddclose>\u00D7</button></div>"
-      +"<div class='dd-body'><div class='dd-kpis'>"+kpi2("Total",lgUSD(tot),"")+kpi2("Avg / month",lgUSD(avg),yms.length+" months")+kpi2("Share",(grand?(tot/grand*100).toFixed(1):"0")+"%","of all "+(K?"expenses":"revenue"))+kpi2("Peak month",vals.length?mlab(yms[peakI]):"\u2014",vals.length?lgUSD(vals[peakI]):"")+kpi2("Transactions",String(rows.length),big?"largest "+lgUSD(big.amount):"")+"</div>"
-      +"<div class='dd-grid"+((whereRedundant&&!memHtml)?" dd-one":"")+"'><div class='dd-card dd-rcard'><div class='dd-h'>Month by month <span class='dd-leg'><i style='background:"+color+"'></i>"+esc(key)+"<i class='dash'></i>average "+lgUSD(avg)+"</span></div>"+radar+"</div>"
+      +"<div class='dd-body'><div class='dd-kpis'>"+kpi2("Total",lgUSD(tot),"")+(short?kpi2("Avg / "+bUnit,lgUSD(bAvg),bVals.length+" "+bUnit+"s"):kpi2("Avg / month",lgUSD(avg),yms.length+" months"))+kpi2("Share",(grand?(tot/grand*100).toFixed(1):"0")+"%","of all "+(K?"expenses":"revenue"))+(short?kpi2("Peak "+bUnit,bVals.length?unitLbl+bLab[bPk]:"\u2014",bVals.length?lgUSD(bVals[bPk]):""):kpi2("Peak month",vals.length?mlab(yms[peakI]):"\u2014",vals.length?lgUSD(vals[peakI]):""))+kpi2("Transactions",String(rows.length),big?"largest "+lgUSD(big.amount):"")+"</div>"
+      +"<div class='dd-grid"+((whereRedundant&&!memHtml)?" dd-one":"")+"'><div class='dd-card dd-rcard'><div class='dd-h'>"+bName+" <span class='dd-leg'><i style='background:"+color+"'></i>"+esc(key)+"<i class='dash'></i>avg / "+bUnit+" "+lgUSD(bAvg)+"</span></div>"+radar+"</div>"
       +"<div class='dd-side'>"+(whereRedundant?"":"<div class='dd-card dd-where'><div class='dd-h'>Where it went<button type='button' class='dd-sort' data-ddsort title='Flip order'>Largest first \u2193</button></div>"+(tops.length?"<div class='dd-list'>"+barList(tops,n=>byN[n],tmax)+"</div>":"<div class='lg-muted'>No transactions.</div>")+"</div>")+memHtml+"</div></div>"
       +"</div></div>";
     let ov=$("ddModal"); if(!ov){ ov=document.createElement("div"); ov.id="ddModal"; ov.className="dd-ov"; document.body.appendChild(ov); }
