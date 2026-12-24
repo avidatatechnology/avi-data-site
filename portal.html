@@ -1131,8 +1131,8 @@
   @keyframes txCell{0%,30%{background:rgba(110,139,255,.22)}100%{background:transparent}}
   @keyframes txBar{0%,30%{box-shadow:inset 3px 0 0 #8fa4ff}100%{box-shadow:inset 3px 0 0 transparent}}
   #lg_t_table tr.tx-new{animation:txIn .5s cubic-bezier(.2,.8,.2,1) both}
-  #lg_t_table tr.tx-new td{animation:txCell 2.6s ease-out both}
-  #lg_t_table tr.tx-new td:first-child{animation:txCell 2.6s ease-out both,txBar 2.6s ease-out both}
+  #lg_t_table tr.tx-new td{animation:txCell 2.6s ease-out backwards}
+  #lg_t_table tr.tx-new td:first-child{animation:txCell 2.6s ease-out backwards,txBar 2.6s ease-out backwards}
   #lg_t_table tr.lg-txrow .tx-grip{display:inline-block;width:12px;margin:0 6px 0 -16px;color:var(--muted-2);font-size:11px;letter-spacing:-3px;cursor:grab;opacity:0;transition:opacity .15s;user-select:none}
   #lg_t_table tr.lg-txrow:hover .tx-grip{opacity:.8}
   #lg_t_table tr.tx-dragging{opacity:.35}
