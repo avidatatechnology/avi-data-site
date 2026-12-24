@@ -1133,6 +1133,21 @@
   #lg_t_table tr.tx-new{animation:txIn .5s cubic-bezier(.2,.8,.2,1) both}
   #lg_t_table tr.tx-new td{animation:txCell 2.6s ease-out both}
   #lg_t_table tr.tx-new td:first-child{animation:txCell 2.6s ease-out both,txBar 2.6s ease-out both}
+  #lg_t_table tr.lg-txrow .tx-grip{display:inline-block;width:12px;margin:0 6px 0 -16px;color:var(--muted-2);font-size:11px;letter-spacing:-3px;cursor:grab;opacity:0;transition:opacity .15s;user-select:none}
+  #lg_t_table tr.lg-txrow:hover .tx-grip{opacity:.8}
+  #lg_t_table tr.tx-dragging{opacity:.35}
+  #lg_t_table tr.tx-drop-above td{box-shadow:inset 0 2px 0 #8fa4ff}
+  #lg_t_table tr.tx-drop-below td{box-shadow:inset 0 -2px 0 #8fa4ff}
+  #lg_t_table tr.tx-pend td{background:rgba(245,192,74,.07)}
+  #lg_t_table tr.tx-pend td:first-child{box-shadow:inset 3px 0 0 rgba(245,192,74,.8)}
+  #lg_t_table tr.tx-pend .tx-m{color:#f5c04a}
+  .tx-pbadge{display:inline-block;margin-left:10px;font:600 10.5px var(--fb);letter-spacing:.04em;text-transform:uppercase;color:#f5c04a;background:rgba(245,192,74,.12);border:1px solid rgba(245,192,74,.35);border-radius:999px;padding:1px 8px;vertical-align:middle}
+  .tx-ptog{opacity:.75}
+  .tx-pchk{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font:500 12.5px var(--fb);color:var(--muted);text-transform:none;letter-spacing:0;margin:0 6px 0 0}
+  .tx-pchk input{width:15px!important;height:15px!important;accent-color:#f5c04a;margin:0;padding:0}
+  .tx-pchk-add{margin-left:14px}
+  .tx-pendtot{margin-left:10px;font-size:12px;color:#f5c04a}
+  @media(hover:none){ #lg_t_table tr.lg-txrow .tx-grip{display:none} }
   /* ===== Mobile & tablet pass (Finances) ===== */
   #lg_t_table tr.lg-txedit td{vertical-align:middle}
   #lg_t_table tr.lg-txedit .lg-rowinp{width:100%;min-width:0;box-sizing:border-box}
@@ -1427,7 +1442,7 @@
           <div><label>Amount ($)</label><input type="number" step="0.01" id="lg_t_amt" placeholder="0.00"></div>
         </div>
         <datalist id="lgTypeList"></datalist><datalist id="lgAcctList"></datalist>
-        <div class="lg-actions"><button class="btn" id="lg_t_add" style="width:auto">Add</button><span class="msg" id="lg_t_msg"></span></div>
+        <div class="lg-actions"><button class="btn" id="lg_t_add" style="width:auto">Add</button><label class="tx-pchk tx-pchk-add" title="Hasn't cleared the bank yet"><input type="checkbox" id="lg_t_pend"><span>Processing</span></label><span class="msg" id="lg_t_msg"></span></div>
       </div>
       <div class="card lg-tablecard">
         <div class="lg-txnbar"><input type="text" id="lg_t_q" placeholder="Search notes, type, account…" autocomplete="off"><select id="lg_t_facct" class="lg-ovsel"><option value="all">All accounts</option></select><select id="lg_t_ftype" class="lg-ovsel"><option value="all">All types</option></select><div class="lg-txntot"><span>Total</span><b id="lg_t_total">$0.00</b><span id="lg_t_count" class="lg-muted"></span></div></div>
@@ -1636,9 +1651,10 @@
   function dispToIso(s){ s=(s||'').trim(); if(!s)return ''; let m; if(m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/)) return m[1]+'-'+pad2(+m[2])+'-'+pad2(+m[3]); if(m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)) return m[3]+'-'+pad2(+m[1])+'-'+pad2(+m[2]); return ''; }
   function isoToDisp(iso){ if(!iso)return ''; const m=String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/); return m?(m[2]+'/'+m[3]+'/'+m[1]):''; }
   function dpField(id,iso){ return '<div class="dp"><input type="text" class="dpi" id="'+id+'" placeholder="mm/dd/yyyy" autocomplete="off" value="'+(iso?isoToDisp(iso):'')+'"><button type="button" class="dpbtn" tabindex="-1"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></button></div>'; }
-  function ensureCal(){ if(dpcal)return; dpcal=document.createElement('div'); dpcal.className='dpcal'; document.body.appendChild(dpcal); document.addEventListener('mousedown',e=>{ if(dpcal.classList.contains('on') && !dpcal.contains(e.target) && !(e.target.closest&&e.target.closest('.dp'))) closeCal(); }); window.addEventListener('scroll',()=>{ if(dpcal.classList.contains('on')) closeCal(); }, true); }
+  function ensureCal(){ if(dpcal)return; dpcal=document.createElement('div'); dpcal.className='dpcal'; document.body.appendChild(dpcal); document.addEventListener('mousedown',e=>{ if(dpcal.classList.contains('on') && !dpcal.contains(e.target) && !(e.target.closest&&e.target.closest('.dp'))) closeCal(); }); window.addEventListener('scroll',e=>{ if(!dpcal.classList.contains('on')) return; if(e.target&&dpcal.contains&&dpcal.contains(e.target)) return; if(dpTarget&&document.contains(dpTarget)) posCal(); else closeCal(); }, true); window.addEventListener('resize',()=>{ if(dpcal.classList.contains('on')&&dpTarget) posCal(); }); }
+  function posCal(){ const r=dpTarget.getBoundingClientRect(); const h=dpcal.offsetHeight||300; dpcal.style.left=Math.max(8,Math.min(r.left, window.innerWidth-278))+'px'; let top=r.bottom+6; if(top+h>window.innerHeight-8 && r.top-h-6>8) top=r.top-h-6; dpcal.style.top=Math.max(8,top)+'px'; }
   function closeCal(){ if(dpcal) dpcal.classList.remove('on'); dpTarget=null; }
-  function openCal(input){ ensureCal(); dpTarget=input; const iso=dispToIso(input.value); dpView= iso? dDate(iso) : new Date(); renderCal(); const r=input.getBoundingClientRect(); dpcal.style.left=Math.max(8,Math.min(r.left, window.innerWidth-278))+'px'; dpcal.style.top=(r.bottom+6)+'px'; dpcal.classList.add('on'); }
+  function openCal(input){ ensureCal(); dpTarget=input; const iso=dispToIso(input.value); dpView= iso? dDate(iso) : new Date(); renderCal(); dpcal.classList.add('on'); posCal(); }
   function renderCal(){ const y=dpView.getFullYear(), mo=dpView.getMonth(); const start=new Date(y,mo,1).getDay(); const dim=new Date(y,mo+1,0).getDate(); const selIso=dpTarget?dispToIso(dpTarget.value):''; const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
     let h='<div class="dphead"><button type="button" class="dpnav" data-dpm="-1">‹</button><b>'+months[mo]+' '+y+'</b><button type="button" class="dpnav" data-dpm="1">›</button></div><div class="dpgrid">'+['S','M','T','W','T','F','S'].map(d=>'<div class="dpw">'+d+'</div>').join('');
     for(let i=0;i<start;i++) h+='<div></div>';
@@ -1646,7 +1662,7 @@
     h+='</div><button type="button" class="dpclear" data-dpclear="1">Clear</button>';
     dpcal.innerHTML=h;
     dpcal.querySelectorAll('[data-dpm]').forEach(b=>b.addEventListener('click',()=>{ dpView=new Date(y,mo+ +b.getAttribute('data-dpm'),1); renderCal(); }));
-    dpcal.querySelectorAll('[data-dpd]').forEach(b=>b.addEventListener('click',()=>{ if(dpTarget){ dpTarget.value=isoToDisp(b.getAttribute('data-dpd')); dpTarget.dispatchEvent(new Event('change')); } closeCal(); }));
+    dpcal.querySelectorAll('[data-dpd]').forEach(b=>b.addEventListener('click',()=>{ if(dpTarget&&!document.contains(dpTarget)&&dpTarget.id){ const live=document.getElementById(dpTarget.id); if(live) dpTarget=live; } if(dpTarget){ dpTarget.value=isoToDisp(b.getAttribute('data-dpd')); dpTarget.dispatchEvent(new Event('change')); } closeCal(); }));
     const cl=dpcal.querySelector('[data-dpclear]'); if(cl) cl.addEventListener('click',()=>{ if(dpTarget){ dpTarget.value=''; dpTarget.dispatchEvent(new Event('change')); } closeCal(); });
   }
   function attachDP(input){ if(!input||input._dp)return; input._dp=1; const btn=input.parentElement&&input.parentElement.querySelector('.dpbtn'); if(btn) btn.addEventListener('click',()=>openCal(input)); input.addEventListener('blur',()=>{ const iso=dispToIso(input.value); input.value=iso?isoToDisp(iso):''; }); }
@@ -2001,19 +2017,37 @@
     if(txnType!=="all") rows=rows.filter(e=>txT(e)===txnType);
     if(txnQ) rows=rows.filter(e=>((e.notes||"")+" "+txT(e)+" "+(e.account||"")).toLowerCase().indexOf(txnQ)>=0);
     rows=rows.slice().sort((a,b)=>a.txn_date<b.txn_date?1:a.txn_date>b.txn_date?-1:((b.created_at||"")>(a.created_at||"")?1:-1));
-    const tot=rows.reduce((a,e)=>a+Number(e.amount||0),0); $("lg_t_total").textContent=lgUSD(tot); $("lg_t_count").textContent=rows.length+" row"+(rows.length!==1?"s":"");
+    const tot=rows.reduce((a,e)=>a+Number(e.amount||0),0); $("lg_t_total").textContent=lgUSD(tot); { const pn=rows.filter(e=>e.pending), pt=pn.reduce((a,e)=>a+Number(e.amount||0),0); let pe=$("lg_t_pendtot"); if(!pe){ pe=document.createElement("span"); pe.id="lg_t_pendtot"; pe.className="tx-pendtot"; $("lg_t_total").parentNode.appendChild(pe); } pe.textContent=pn.length?(pn.length+" processing \u00b7 "+lgUSD(pt)):""; } $("lg_t_count").textContent=rows.length+" row"+(rows.length!==1?"s":"");
     if(!rows.length){ $("lg_t_body").innerHTML='<tr><td colspan="6" class="lg-empty">No transactions in '+esc(pfRangeLabel())+'.</td></tr>'; return; }
     const col=t=>(OVCOLORS&&OVCOLORS[t])||"#8793AE";
     { const key=txK+"|"+txnType+"|"+txnAcct+"|"+txnQ+"|"+_pb[0]+"|"+_pb[1]; if(window._txKey!==key){ window._txKey=key; window._txLim=100; editingTxn2=null; } }
+    rows=rows.slice().sort(txCmp);
+    const keep={}; if(editingTxn2) document.querySelectorAll('#lg_t_body [id^="etx2_"]').forEach(el=>{ keep[el.id]=el.type==="checkbox"?el.checked:el.value; });
     const allN=rows.length, lim=window._txLim||100; if(rows.length>lim) rows=rows.slice(0,lim);
-    $("lg_t_body").innerHTML=rows.map(e=>{ if(editingTxn2===String(e.id)) return '<tr class="lg-liverow lg-txedit"><td>'+dpField("etx2_date_"+e.id,e.txn_date)+'</td><td><input class="lg-rowinp" id="etx2_acct_'+e.id+'" data-combo="lgAcctList" value="'+esc(e.account||"")+'"></td><td><input class="lg-rowinp" id="etx2_type_'+e.id+'" data-combo="lgTypeList" value="'+esc(txT(e))+'"></td><td><input class="lg-rowinp" id="etx2_notes_'+e.id+'" value="'+esc(e.notes||"")+'"></td><td class="num"><input class="lg-rowinp" id="etx2_amt_'+e.id+'" type="number" step="0.01" value="'+Number(e.amount)+'" style="width:110px;text-align:right"></td><td class="num"><button class="lg-edit" data-txsave="'+e.id+'">Save</button> <button class="lg-del" data-txcancel="'+e.id+'">Cancel</button></td></tr>';
-      return '<tr class="lg-txrow'+(window._txFlash!=null&&e.id===window._txFlash?' tx-new':'')+'"><td class="tx-d" data-acct="'+esc(e.account?" \u00b7 "+e.account:"")+'">'+isoToDisp(e.txn_date)+'</td><td class="tx-a">'+esc(e.account||"\u2014")+'</td><td class="tx-t"><span class="ts-dot" style="display:inline-block;margin-right:8px;background:'+(INC?col(txT(e)):(WRITEOFF[txT(e)]?"#34D8A0":"#8793AE"))+'"></span>'+esc(txT(e))+'</td><td class="lg-notes tx-n">'+esc(e.notes||"")+'</td><td class="num tx-m">'+lgUSD(e.amount)+'</td><td class="num tx-x"><button class="lg-edit" data-txedit="'+e.id+'">Edit</button> <button class="lg-del" data-txdel="'+e.id+'">Delete</button></td></tr>'; }).join("")+(allN>lim?'<tr class="lg-txmore"><td colspan="6"><button type="button" class="lg-txmore-btn" data-txmore="1">Show '+Math.min(100,allN-lim)+' more <span>('+(allN-lim)+' left)</span></button></td></tr>':'');
+    $("lg_t_body").innerHTML=rows.map(e=>{ if(editingTxn2===String(e.id)) return '<tr class="lg-liverow lg-txedit"><td>'+dpField("etx2_date_"+e.id,e.txn_date)+'</td><td><input class="lg-rowinp" id="etx2_acct_'+e.id+'" data-combo="lgAcctList" value="'+esc(e.account||"")+'"></td><td><input class="lg-rowinp" id="etx2_type_'+e.id+'" data-combo="lgTypeList" value="'+esc(txT(e))+'"></td><td><input class="lg-rowinp" id="etx2_notes_'+e.id+'" value="'+esc(e.notes||"")+'"></td><td class="num"><input class="lg-rowinp" id="etx2_amt_'+e.id+'" type="number" step="0.01" value="'+Number(e.amount)+'" style="width:110px;text-align:right"></td><td class="num"><label class="tx-pchk" title="Not cleared the bank yet"><input type="checkbox" id="etx2_pend_'+e.id+'"'+(e.pending?' checked':'')+'><span>Processing</span></label> <button class="lg-edit" data-txsave="'+e.id+'">Save</button> <button class="lg-del" data-txcancel="'+e.id+'">Cancel</button></td></tr>';
+      return '<tr class="lg-txrow'+(e.pending?' tx-pend':'')+(window._txFlash!=null&&e.id===window._txFlash?' tx-new':'')+'" draggable="true" data-txid="'+esc(String(e.id))+'" data-day="'+esc(e.txn_date)+'"><td class="tx-d" data-acct="'+esc(e.account?" \u00b7 "+e.account:"")+'"><span class="tx-grip" title="Drag to reorder within this day">\u22EE\u22EE</span>'+isoToDisp(e.txn_date)+'</td><td class="tx-a">'+esc(e.account||"\u2014")+'</td><td class="tx-t"><span class="ts-dot" style="display:inline-block;margin-right:8px;background:'+(INC?col(txT(e)):(WRITEOFF[txT(e)]?"#34D8A0":"#8793AE"))+'"></span>'+esc(txT(e))+'</td><td class="lg-notes tx-n">'+esc(e.notes||"")+(e.pending?'<span class="tx-pbadge">Processing</span>':'')+'</td><td class="num tx-m">'+lgUSD(e.amount)+'</td><td class="num tx-x"><button class="lg-edit tx-ptog" data-txpend="'+e.id+'" title="'+(e.pending?'Mark as cleared':'Mark as processing')+'">'+(e.pending?'Clear':'Pending')+'</button> <button class="lg-edit" data-txedit="'+e.id+'">Edit</button> <button class="lg-del" data-txdel="'+e.id+'">Delete</button></td></tr>'; }).join("")+(allN>lim?'<tr class="lg-txmore"><td colspan="6"><button type="button" class="lg-txmore-btn" data-txmore="1">Show '+Math.min(100,allN-lim)+' more <span>('+(allN-lim)+' left)</span></button></td></tr>':'');
+    try{ Object.keys(keep).forEach(id=>{ const el=document.getElementById(id); if(el){ if(el.type==="checkbox") el.checked=keep[id]; else el.value=keep[id]; } }); }catch(_){}
     try{ attachAllDP($("lgTxn")); }catch(_){} }
   document.addEventListener("click",e=>{ const b=e.target.closest&&e.target.closest("[data-txmore]"); if(!b) return; window._txLim=(window._txLim||100)+100; renderTxn(); });
+  function txCmp(a,b){ if(a.txn_date!==b.txn_date) return String(b.txn_date).localeCompare(String(a.txn_date)); const sa=a.sort_order, sb2=b.sort_order; const na=sa==null, nb=sb2==null; if(!na&&!nb&&sa!==sb2) return sa-sb2; if(na!==nb) return na?-1:1; const ia=Number(a.id), ib=Number(b.id); if(isFinite(ia)&&isFinite(ib)) return ib-ia; return String(b.id).localeCompare(String(a.id)); }
+  async function txMove(dragId,targetId,after){ const d=expenses.find(e=>String(e.id)===String(dragId)), t=expenses.find(e=>String(e.id)===String(targetId)); if(!d||!t||d===t||d.txn_date!==t.txn_date||(d.kind||"expense")!==(t.kind||"expense")) return;
+    const day=expenses.filter(e=>e.txn_date===d.txn_date&&(e.kind||"expense")===(d.kind||"expense")).sort(txCmp).filter(e=>e!==d); let i=day.indexOf(t); if(after) i++; day.splice(i,0,d);
+    const ups=[]; day.forEach((e,k)=>{ const v=(k+1)*10; if(e.sort_order!==v){ e.sort_order=v; ups.push({id:e.id,v}); } });
+    window._txFlash=d.id; renderTxn(); window._txFlash=null;
+    const res=await Promise.all(ups.map(u=>sb.from("expenses").update({ sort_order:u.v }).eq("id",u.id)));
+    const bad=res.find(r=>r&&r.error); if(bad) lgToast("Order NOT saved: "+bad.error.message,true); else lgToast("Order saved"); }
+  (function(){ let drag=null, over=null, pos=null;
+    const clear=()=>{ if(over){ over.classList.remove("tx-drop-above","tx-drop-below"); over=null; } };
+    document.addEventListener("dragstart",e=>{ const g=e.target.closest&&e.target.closest("#lg_t_table tr.lg-txrow[draggable=true]"); if(!g) return; drag=g; g.classList.add("tx-dragging"); try{ e.dataTransfer.effectAllowed="move"; e.dataTransfer.setData("text/plain","tx"); }catch(_){} });
+    document.addEventListener("dragend",()=>{ if(drag) drag.classList.remove("tx-dragging"); drag=null; clear(); });
+    document.addEventListener("dragover",e=>{ if(!drag) return; const tr=e.target.closest&&e.target.closest("#lg_t_table tr.lg-txrow"); if(!tr||tr===drag||tr.getAttribute("data-day")!==drag.getAttribute("data-day")){ clear(); return; } e.preventDefault(); const r=tr.getBoundingClientRect(); const below=e.clientY>r.top+r.height/2; if(over!==tr||pos!==below){ clear(); over=tr; pos=below; tr.classList.add(below?"tx-drop-below":"tx-drop-above"); } });
+    document.addEventListener("drop",e=>{ if(!drag||!over) return; e.preventDefault(); const a=drag.getAttribute("data-txid"), b=over.getAttribute("data-txid"), after=pos; clear(); drag.classList.remove("tx-dragging"); drag=null; txMove(a,b,after); });
+  })();
   async function addTxn(){ const m=$("lg_t_msg"); const typ=($("lg_t_type").value||"").trim(), amt=parseFloat($("lg_t_amt").value);
     if(!typ){ m.className="msg err"; m.textContent="Pick or type a type."; return; } if(!amt){ m.className="msg err"; m.textContent="Enter an amount."; return; }
     const INC=txK==="income"; const known=(INC?revTypes():expTypes()).find(t=>t.toLowerCase()===typ.toLowerCase()); const src=known||typ;
     const rec={ kind:txK, source:INC?src:null, category:INC?null:src, txn_date:dispToIso($("lg_t_date").value)||today, account:($("lg_t_acct").value||"").trim()||null, notes:($("lg_t_notes").value||"").trim()||null, amount:Math.round(amt*100)/100, brand:null };
+    if($("lg_t_pend")&&$("lg_t_pend").checked) rec.pending=true;
     if(!INC&&!known){ try{ await sb.from("ledger_categories").insert({ user_id:(me.ledgerUid||me.id), kind:"expense", name:src }); await fetchCats(); }catch(_){} }
     $("lg_t_add").disabled=true; m.className="msg info"; m.textContent="Saving\u2026"; const { data:ins, error }=await sb.from("expenses").insert(rec).select().single(); $("lg_t_add").disabled=false;
     if(error){ m.className="msg err"; m.textContent=error.message; return; }
@@ -2024,7 +2058,7 @@
     if(txnQ){ const q=txnQ.toLowerCase(); if(![row.notes,row.account,src].some(v=>String(v||"").toLowerCase().includes(q))){ txnQ=""; $("lg_t_q").value=""; note=" Search cleared so you can see it."; } }
     const pb=pfBounds(); if(row.txn_date<pb[0]||row.txn_date>pb[1]) note=" (It\u2019s outside the dates shown above.)";
     window._txFlash=row.id; window._txKey=null;
-    $("lg_t_amt").value=""; $("lg_t_notes").value=""; m.className="msg ok"; m.textContent=src+" added"+(known?".":(INC?" \u2014 new type created.":" \u2014 new expense type created."))+note;
+    $("lg_t_amt").value=""; $("lg_t_notes").value=""; if($("lg_t_pend")) $("lg_t_pend").checked=false; m.className="msg ok"; m.textContent=src+" added"+(known?".":(INC?" \u2014 new type created.":" \u2014 new expense type created."))+note;
     renderTxn(); try{ renderAll(); }catch(_){}
     const nr=document.querySelector('#lg_t_table tr.tx-new'); if(nr){ const r=nr.getBoundingClientRect(); if(r.top<0||r.bottom>innerHeight) nr.scrollIntoView({behavior:"smooth",block:"center"}); }
     window._txFlash=null;
@@ -3077,10 +3111,11 @@
       $("lg_t_acct").addEventListener("change",syncFromForm); $("lg_t_acct").addEventListener("input",()=>{ clearTimeout(window._acSync); window._acSync=setTimeout(syncFromForm,350); }); }
     $("txnKindSeg").addEventListener("click",e=>{ const b=e.target.closest("[data-txkind]"); if(!b) return; txK=b.getAttribute("data-txkind"); txnType="all"; editingTxn2=null; $("lg_t_type").value=""; renderTxn(); });
     $("lg_t_body").addEventListener("click",async e=>{ const ed=e.target.closest("[data-txedit]"), sv=e.target.closest("[data-txsave]"), cn=e.target.closest("[data-txcancel]"), dl=e.target.closest("[data-txdel]");
+      const pt=e.target.closest("[data-txpend]"); if(pt){ const id=pt.getAttribute("data-txpend"); const row=expenses.find(x=>String(x.id)===String(id)); if(!row) return; const nv=!row.pending; row.pending=nv; renderTxn(); const { error }=await sb.from("expenses").update({ pending:nv }).eq("id",id); if(error){ row.pending=!nv; renderTxn(); lgToast("Not saved: "+error.message,true); } return; }
       if(ed){ editingTxn2=ed.getAttribute("data-txedit"); renderTxn(); }
       else if(cn){ editingTxn2=null; renderTxn(); }
       else if(dl){ delLg("expenses",dl.getAttribute("data-txdel"),async()=>{ editingTxn2=null; await fetchExpenses(); renderAll(); renderTxn(); }); }
-      else if(sv){ const id=sv.getAttribute("data-txsave"); const typ=($("etx2_type_"+id).value||"").trim(); const rec={ txn_date:dispToIso($("etx2_date_"+id).value)||today, account:($("etx2_acct_"+id).value||"").trim()||null, [txK==="income"?"source":"category"]:typ||(txK==="income"?"Other":"Uncategorized"), notes:($("etx2_notes_"+id).value||"").trim()||null, amount:parseFloat($("etx2_amt_"+id).value)||0 }; const { error }=await sb.from("expenses").update(rec).eq("id",id); if(error){ alert(error.message); return; } editingTxn2=null; await fetchExpenses(); renderAll(); renderTxn(); } });
+      else if(sv){ const id=sv.getAttribute("data-txsave"); const typ=($("etx2_type_"+id).value||"").trim(); const rec={ txn_date:dispToIso($("etx2_date_"+id).value)||today, account:($("etx2_acct_"+id).value||"").trim()||null, [txK==="income"?"source":"category"]:typ||(txK==="income"?"Other":"Uncategorized"), notes:($("etx2_notes_"+id).value||"").trim()||null, amount:parseFloat($("etx2_amt_"+id).value)||0, pending:!!($("etx2_pend_"+id)&&$("etx2_pend_"+id).checked) }; const { error }=await sb.from("expenses").update(rec).eq("id",id); if(error){ alert(error.message); return; } editingTxn2=null; await fetchExpenses(); renderAll(); renderTxn(); } });
     $("lg_ov_type").addEventListener("change",()=>{ ovType=$("lg_ov_type").value; renderRevOv(); });
     $("lg_ov_gran").addEventListener("change",()=>{ ovGran=$("lg_ov_gran").value; try{ localStorage.setItem("lgOvGran",ovGran); }catch(_){} renderRevOv(); });
     (function(){ const box=$("lg_ov_donut"); if(!box) return;
