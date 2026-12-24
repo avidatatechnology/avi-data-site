@@ -3115,6 +3115,9 @@
     $("lgCamTabs").addEventListener("click",e=>{ const b=e.target.closest("[data-cam]"); if(b) camShow(b.getAttribute("data-cam")); });
     if($("navCam")){ $("navCam").style.display=""; $("navCam").addEventListener("click",e=>{ e.preventDefault(); camShow(camSub); }); }
     $("lg_t_add").addEventListener("click",addTxn);
+    $("lg_t_body").addEventListener("keydown",e=>{ const tr=e.target.closest&&e.target.closest("tr.lg-txedit"); if(!tr||e.target.tagName!=="INPUT") return;
+      if(e.key==="Enter"){ e.preventDefault(); const c=document.querySelector(".dpcal.on"); if(c) c.classList.remove("on"); const b=tr.querySelector("[data-txsave]"); if(b) b.click(); }
+      else if(e.key==="Escape"){ const b=tr.querySelector("[data-txcancel]"); if(b) b.click(); } });
     ["lg_t_amt","lg_t_notes"].forEach(id=>$(id).addEventListener("keydown",e=>{ if(e.key==="Enter") addTxn(); }));
     $("lg_t_q").addEventListener("input",()=>{ txnQ=$("lg_t_q").value.trim().toLowerCase(); renderTxn(); });
     $("lg_t_ftype").addEventListener("change",()=>{ txnType=$("lg_t_ftype").value; renderTxn(); });
